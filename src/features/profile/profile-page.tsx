@@ -10,6 +10,7 @@ import { ageOn, showDate, todayInIndia } from '../../lib/dates'
 import { rise } from '../../lib/motion'
 import { SignOutButton } from '../auth/sign-out-button'
 import { useUser } from '../auth/session'
+import { FoundBlock } from '../matches/found-block'
 import {
   flatStatuses,
   genders,
@@ -100,6 +101,7 @@ export default function ProfilePage() {
         </div>
         <div className="grid min-w-0 content-start gap-4">
           <h1 className="mb-1 text-[clamp(30px,5vw,44px)]">Hi, {profile.first_name}</h1>
+          <FoundBlock />
           <Block id="photo">
             {profile.bio ? (
               <p className="break-words whitespace-pre-line">{profile.bio}</p>

@@ -6,9 +6,11 @@ type Row = Database['public']['Functions']['discover']['Returns'][number]
 type MaybeEmpty = 'college' | 'company' | 'job_title' | 'bio' | 'photo_path' | 'super_note'
 // The generated types can't tell which columns of a function may be empty.
 export type Person = Omit<Row, MaybeEmpty> & { [K in MaybeEmpty]: string | null }
+/** What someone shares, without how they came into the deck. */
+export type Details = Omit<Person, 'sent_super' | 'super_note'>
 
 export type Action = 'pass' | 'key' | 'super'
-export type Answer = 'saved' | 'already' | 'unavailable' | 'super_used' | 'limit'
+export type Answer = 'saved' | 'matched' | 'already' | 'unavailable' | 'super_used' | 'limit'
 
 export type Filters = Omit<Database['public']['Tables']['filters']['Row'], 'id' | 'updated_at'>
 export const noFilters: Filters = {

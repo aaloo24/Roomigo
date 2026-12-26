@@ -35,7 +35,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx supabase start -x studio,imgproxy,logflare,vector,edge-runtime,realtime,postgres-meta
+      - run: npx supabase start -x studio,imgproxy,logflare,vector,edge-runtime,postgres-meta
       - run: npm run test:db
       - run: npx playwright install --with-deps chromium
       - run: npm run test:journey

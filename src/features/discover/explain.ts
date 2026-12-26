@@ -1,6 +1,6 @@
 import { site } from '../../config/site'
 import type { Area, MyProfile } from '../profile/api'
-import type { Person } from './api'
+import type { Details } from './api'
 
 export type Mine = {
   occupation: string | null
@@ -9,14 +9,14 @@ export type Mine = {
 }
 
 /** Student or job title, with the college or company if there is one. */
-export const workLine = (person: Person) => {
+export const workLine = (person: Pick<Details, 'occupation' | 'college' | 'company' | 'job_title'>) => {
   const where = person.occupation === 'student' ? person.college : person.company
   const what = person.occupation === 'student' ? 'Student' : person.job_title
   return where ? `${what}, ${where}` : `${what} | ${site.launchCity}`
 }
 
 /** The area to show for someone: one you both want if there is one. */
-export function bestArea(person: Person, mine: Mine, areas: Area[]) {
+export function bestArea(person: Details, mine: Mine, areas: Area[]) {
   const id = person.area_ids.find((area) => mine.preferences.area_ids.includes(area)) ?? person.area_ids[0]
   return areas.find((area) => area.id === id)?.name
 }
@@ -30,7 +30,7 @@ const opposite: Record<'sleep' | 'cleanliness' | 'guests' | 'smoking' | 'drinkin
 }
 
 /** Plain sentences behind the score. They only use the numbers the database sent and answers both people gave. */
-export function explain(person: Person, mine: Mine, areas: Area[]) {
+export function explain(person: Details, mine: Mine, areas: Area[]) {
   const good: string[] = []
   const talk: string[] = []
   const { preferences, lifestyle } = mine

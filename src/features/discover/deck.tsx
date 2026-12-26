@@ -13,11 +13,10 @@ import {
 } from 'framer-motion'
 import { useEffect, useLayoutEffect, type PointerEvent } from 'react'
 import { Icon } from '../../components/icon'
-import { localArt } from '../landing/local-art'
 import type { Area } from '../profile/api'
 import { CardFace } from '../profile/card-face'
 import { shortBudget } from '../profile/options'
-import { usePhoto } from '../profile/queries'
+import { PersonPhoto } from '../profile/person-photo'
 import type { Action, Person } from './api'
 import { bestArea, workLine, type Mine } from './explain'
 
@@ -31,40 +30,6 @@ const place = {
     // A spring carries on with the speed of the hand.
     transition: { type: 'spring' as const, stiffness: 60, damping: 16, opacity: { delay: 0.25, duration: 0.2 } },
   }),
-}
-
-const colours = [
-  'linear-gradient(150deg,#fdcfae,#fb9a63)',
-  'linear-gradient(150deg,#f9c3b4,#e8775a)',
-  'linear-gradient(150deg,#cfe3d2,#7fb08d)',
-  'linear-gradient(150deg,#fbdc9b,#eea63c)',
-  'linear-gradient(150deg,#d9cdec,#9c86c9)',
-]
-
-function PersonPhoto({ person }: { person: Person }) {
-  const photo = usePhoto(person.photo_path)
-  // Two sample people have pictures on the developer's computer only.
-  const art = person.is_demo
-    ? ['bg', 'cut'].map((part) => localArt(`${person.first_name.toLowerCase()}_${part}.webp`))
-    : []
-  const pictures = art.every(Boolean) && art.length ? (art as string[]) : photo ? [photo] : []
-  if (pictures.length) {
-    return pictures.map((src) => (
-      <img
-        key={src}
-        src={src}
-        alt=""
-        draggable={false}
-        className="absolute inset-0 size-full object-cover object-[50%_20%]"
-      />
-    ))
-  }
-  const colour = colours[parseInt(person.id.slice(-2), 16) % colours.length]
-  return (
-    <span aria-hidden="true" className="absolute inset-0 grid place-items-center" style={{ background: colour }}>
-      {[...person.first_name][0]?.toUpperCase()}
-    </span>
-  )
 }
 
 type CardProps = {

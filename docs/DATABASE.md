@@ -63,6 +63,29 @@ The score is lifestyle 35, budget 25, location 20, food 15, study or work 5. The
 
 Supabase's advisor warns that signed-in people can call `discover`, `swipe`, `count_sample_swipes` and `restart_samples` with their owner's rights. That is intended: each one works only for the caller.
 
+## Matches and chat
+
+| Part | What it does |
+| --- | --- |
+| `matches` | One row per pair, made only by the `match_keys` trigger when both have sent a key. A lock on the pair makes sure two keys at the same instant can't miss each other. The two people can read it. |
+| `conversations` | How far each person has read. Closed to the browser, so nobody sees whether a message was read. |
+| `messages` | Text, sender and time. `seq` gives the order. Only the two people can read them, and nobody can change them. |
+| `found_roommates` | Who found a roommate, and through which match. Owner only; matches are told that they found one, not who. |
+| `my_matches()` | The caller's matches with the last message and unread count |
+| `matched_person(match)` | The full profile of a match, also after either person changes their search |
+| `send_message(match, id, text)` | At most 30 a minute (`private.scoring`) and 1,000 characters. The device picks the id, so a retry can't add a message twice. |
+| `read_chat`, `found_roommate`, `look_again` | Each changes only the caller's own state |
+| `private.compare(me, people)` | The scores and the shared parts of a profile, for the deck and for matches |
+
+Live updates use private Supabase Realtime channels, with rules on `realtime.messages`:
+
+- `user:<id>` tells that person which chat has news. It never carries the message itself. Only the database can send on it.
+- `online:<id>` shows that person's matches that the app is open. Only that person can appear in it.
+
+If live updates are down, the app looks for news every 20 seconds.
+
+Supabase's advisor warns about these functions as it does for `discover`. That is intended. It also notes that `conversations` has security on and no rules, which is what keeps it closed.
+
 ## Sample people
 
-`supabase/demo/add.sql` adds made-up people (`profiles.is_demo`), and `remove.sql` takes them out. Only accounts in `private.testers` ever see them. They have no password or real address, so nobody can sign in as them.
+`supabase/demo/add.sql` adds made-up people (`profiles.is_demo`), and `remove.sql` takes them out. Only accounts in `private.testers` ever see them. They have no password or real address, so nobody can sign in as them. `keys.sql` makes some of them send every tester a key, so that a key back is a match. They answer messages through `sample_reply()`, which works only for sample people.

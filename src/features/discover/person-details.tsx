@@ -5,7 +5,7 @@ import { showDate, todayInIndia } from '../../lib/dates'
 import { soft } from '../../lib/motion'
 import type { Area } from '../profile/api'
 import { habitChip, habitNames, label, showBudget } from '../profile/options'
-import type { Person } from './api'
+import type { Details } from './api'
 import { explain, type Mine } from './explain'
 
 const flats = { have: 'Has a flat', need: 'Needs a flat', either: 'Has no preference' }
@@ -49,7 +49,7 @@ function Ring({ score }: { score: number }) {
 }
 
 /** Why the score is what it is, and everything else the person shares. */
-export function PersonDetails({ person, mine, areas }: { person: Person; mine: Mine; areas: Area[] }) {
+export function PersonDetails({ person, mine, areas }: { person: Details; mine: Mine; areas: Area[] }) {
   const { good, talk } = explain(person, mine, areas)
   const factors: [IconName, string, number][] = [
     ['bed', 'Lifestyle', person.lifestyle_score],

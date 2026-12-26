@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState, type ReactNode } from 'react'
 import { getSupabase } from '../../lib/supabase'
+import { clearOutbox } from '../chat/outbox'
 import { explain } from './messages'
 import { SessionContext, type Session } from './session'
 
@@ -27,7 +28,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           // Keep the same object on token refreshes, so nothing re-renders.
           setSession((old) => (old.status === 'in' && old.userId === userId ? old : { status: 'in', userId, email }))
         } else {
-          if (event === 'SIGNED_OUT') queryClient.clear()
+          if (event === 'SIGNED_OUT') {
+            queryClient.clear()
+            clearOutbox()
+          }
           setSession({ status: 'out', problem: event === 'INITIAL_SESSION' ? problem : undefined })
         }
       })

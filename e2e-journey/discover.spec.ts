@@ -1,38 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
-import { newEmail, photoWithLocation, signIn, sql } from './helpers'
-
-type Options = { name?: string; gender?: string; openTo?: string; flat?: string; tester?: boolean }
-
-/** Signs in through the page, then fills in the profile directly, because journey.spec.ts already tests the forms. */
-async function join(
-  page: Page,
-  {
-    name = `Real${Math.floor(Math.random() * 1e9)}`,
-    gender = 'man',
-    openTo = 'man',
-    flat = 'have',
-    tester,
-  }: Options = {},
-) {
-  const email = newEmail()
-  await signIn(page, email)
-  await expect(page.getByRole('heading', { name: 'Let’s start with you' })).toBeVisible()
-  sql(`
-    create temporary table me as select id from auth.users where email = '${email}';
-    insert into public.profiles (id, first_name, gender, occupation, college, completed_at)
-      select id, '${name}', '${gender}', 'student', 'Hindu College', now() from me;
-    insert into public.profile_private (id, date_of_birth) select id, '2004-03-09' from me;
-    insert into public.lifestyle (id, sleep, food, smoking, drinking, cleanliness, guests, languages)
-      select id, 'late', 'veg', 'no', 'no', 'tidy', 'sometimes', '{Hindi}' from me;
-    insert into public.preferences (id, flat_status, city, area_ids, budget_min, budget_max, move_in, open_to)
-      select me.id, '${flat}', 'Delhi NCR', array[l.id], 15000, 20000, current_date + 30, '{${openTo}}'
-      from me, public.localities l where l.name = 'Sector 62';
-    ${tester ? 'insert into private.testers select id from me;' : ''}
-  `)
-  await page.goto('/discover')
-  return email
-}
+import { join, photoWithLocation, sql } from './helpers'
 
 const topCard = (page: Page) => page.locator('[data-top] article')
 const topName = async (page: Page) => (await topCard(page).getByRole('heading').innerText()).split(',')[0]!

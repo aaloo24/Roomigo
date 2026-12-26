@@ -1,16 +1,20 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { AnimatePresence, motion } from 'framer-motion'
-import { useEffect, useEffectEvent, useState, type ReactNode } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 import { Link, Navigate } from 'react-router'
 import { AppHeader, TabBar } from '../../components/app-nav'
 import { buttonStyles } from '../../components/button-styles'
+import { Empty } from '../../components/empty'
 import { Icon, type IconName } from '../../components/icon'
 import { LoadFailed } from '../../components/load-failed'
 import { Loading } from '../../components/loading'
 import { Sheet } from '../../components/sheet'
 import { site } from '../../config/site'
 import { bouncy } from '../../lib/motion'
-import type { Area, MyProfile } from '../profile/api'
+import type { Area } from '../profile/api'
+import { MatchMoment } from '../matches/match-moment'
+import { loadMatchScene } from '../matches/load-match-scene'
+import { MATCHES_KEY, useFound, useSetFound } from '../matches/queries'
 import { useAreas, useMyProfile } from '../profile/queries'
 import { BATCH, countFilters, noFilters, restartSamples, sendSwipe, type Action, type Person } from './api'
 import { Deck } from './deck'
@@ -24,22 +28,25 @@ export default function DiscoverPage() {
   const profile = useMyProfile()
   const areas = useAreas()
   if (!profile.data) return profile.isError ? <LoadFailed onRetry={() => void profile.refetch()} /> : <Loading />
-  const { profile: me, preferences, lifestyle } = profile.data as MyProfile
+  const { profile: me, preferences, lifestyle } = profile.data
   if (!me?.completed_at || !preferences || !lifestyle) return <Navigate to="/welcome" replace />
-  return <Discover mine={{ occupation: me.occupation, preferences, lifestyle }} areas={areas.data ?? []} />
+  return <Discover me={me} mine={{ occupation: me.occupation, preferences, lifestyle }} areas={areas.data ?? []} />
 }
 
+type Me = { id: string; first_name: string; photo_path: string | null }
 type Swipe = { person: Person; action: Action; note?: string }
 
-function Discover({ mine, areas }: { mine: Mine; areas: Area[] }) {
+function Discover({ me, mine, areas }: { me: Me; mine: Mine; areas: Area[] }) {
   const queryClient = useQueryClient()
   const deck = useDeck()
   const filters = useFilters()
   const superKey = useSuperKey()
+  const found = useFound()
   const [decided, setDecided] = useState<ReadonlySet<string>>(new Set())
   const [waiting, setWaiting] = useState(0)
   const [lastAction, setLastAction] = useState<Action>('key')
   const [message, setMessage] = useState('')
+  const [matched, setMatched] = useState<Person[]>([])
   const [open, setOpen] = useState<'why' | 'filters' | 'super'>()
 
   const people = deck.data?.filter((person) => !decided.has(person.id)) ?? []
@@ -52,6 +59,11 @@ function Discover({ mine, areas }: { mine: Mine; areas: Area[] }) {
     onSettled: () => setWaiting((count) => count - 1),
     onSuccess: (answer, { person, action }) => {
       if (action === 'super') void queryClient.invalidateQueries({ queryKey: SUPER_KEY })
+      if (answer === 'matched') {
+        setMatched((people) => [...people, person])
+        setMessage('')
+        void queryClient.invalidateQueries({ queryKey: MATCHES_KEY })
+      }
       if (answer === 'super_used') bringBack(person, 'You’ve used today’s super key. You get a new one tomorrow.')
       if (answer === 'limit') bringBack(person, 'That’s enough for today. Come back tomorrow for more people.')
     },
@@ -75,10 +87,10 @@ function Discover({ mine, areas }: { mine: Mine; areas: Area[] }) {
     setMessage(
       action === 'pass'
         ? `You skipped ${person.first_name}. They are never told.`
-        : person.sent_super
-          ? `${sent} You both sent one! Matches and chat open in the next version.`
-          : sent,
+        : `${sent} If they send you one too, you match.`,
     )
+    // In case this makes a match: the 3D loads while the answer is on its way.
+    if (action !== 'pass') void loadMatchScene().catch(() => {})
     save.mutate({ person, action, note })
   }
 
@@ -95,7 +107,7 @@ function Discover({ mine, areas }: { mine: Mine; areas: Area[] }) {
   }, [runsLow, isFetching, isError, refetch])
 
   const onKey = useEffectEvent((event: KeyboardEvent) => {
-    const busy = open || event.repeat || event.altKey || event.ctrlKey || event.metaKey
+    const busy = open || matched.length || event.repeat || event.altKey || event.ctrlKey || event.metaKey
     if (busy || !top || (event.target as Element).closest('input, textarea, select')) return
     if (event.key === 'ArrowRight') act(top, 'key')
     if (event.key === 'ArrowLeft') act(top, 'pass')
@@ -105,6 +117,7 @@ function Discover({ mine, areas }: { mine: Mine; areas: Area[] }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
+  const hasFound = !!found.data
   const isLoading = deck.isPending || (!top && isFetching)
 
   return (
@@ -126,14 +139,16 @@ function Discover({ mine, areas }: { mine: Mine; areas: Area[] }) {
         </button>
       </AppHeader>
       <main
-        className={`mx-auto grid w-full max-w-[1120px] flex-1 gap-8 px-4 pb-[84px] sm:px-5 md:pb-8 ${top ? 'lg:grid-cols-[minmax(0,1fr)_400px]' : ''}`}
+        className={`mx-auto grid w-full max-w-[1120px] flex-1 gap-8 px-4 pb-[84px] sm:px-5 md:pb-8 ${top && !hasFound ? 'lg:grid-cols-[minmax(0,1fr)_400px]' : ''}`}
       >
         <h1 className="sr-only">Discover roommates in {site.launchCity}</h1>
         <section
           aria-label="People"
           className="flex min-w-0 flex-col lg:sticky lg:top-3 lg:h-[max(520px,calc(100dvh-108px))] lg:max-h-[720px]"
         >
-          {top ? (
+          {hasFound ? (
+            <Found />
+          ) : top ? (
             <>
               <div className="relative min-h-[380px] flex-1 lg:max-h-[570px]">
                 <Deck
@@ -189,7 +204,7 @@ function Discover({ mine, areas }: { mine: Mine; areas: Area[] }) {
             {message}
           </p>
         </section>
-        {top && (
+        {top && !hasFound && (
           <aside aria-label={`About ${top.first_name}`} className="hidden lg:block">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
@@ -217,6 +232,14 @@ function Discover({ mine, areas }: { mine: Mine; areas: Area[] }) {
           name={top.first_name}
           onSend={(note) => act(top, 'super', note)}
           onClose={() => setOpen(undefined)}
+        />
+      )}
+      {matched[0] && (
+        <MatchMoment
+          key={matched[0].id}
+          me={{ ...me, is_demo: false }}
+          person={matched[0]}
+          onClose={() => setMatched((people) => people.slice(1))}
         />
       )}
       {open === 'filters' && filters.data && (
@@ -273,20 +296,27 @@ function DeckLoading() {
   )
 }
 
-function Empty({ title, text, children }: { title: string; text: string; children: ReactNode }) {
+function Found() {
+  const setFound = useSetFound()
   return (
-    <motion.div
-      initial={{ y: 30, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      className="m-auto grid max-w-[26em] justify-items-center gap-5 py-10 text-center"
+    <Empty
+      title="You found your roommate"
+      text="Congratulations! You’re hidden from discovery, and your chats stay open. Plans changed? You can start again at any time."
     >
-      <span className="text-brand grid size-24 place-items-center rounded-full bg-white shadow-[0_18px_36px_-18px_rgba(150,70,30,.5)]">
-        <Icon name="key" className="size-12 rotate-[24deg]" />
-      </span>
-      <h2 className="text-3xl">{title}</h2>
-      <p>{text}</p>
-      {children}
-    </motion.div>
+      <button
+        type="button"
+        disabled={setFound.isPending}
+        onClick={() => setFound.mutate('again')}
+        className={buttonStyles()}
+      >
+        Look again
+      </button>
+      {setFound.isError && (
+        <p role="alert" className="font-semibold text-[#b91c1c]">
+          That didn’t work. Check your internet connection and try again.
+        </p>
+      )}
+    </Empty>
   )
 }
 
@@ -301,6 +331,7 @@ function NobodyLeft({ hasFilters, onFilters, onRestart }: NobodyProps) {
     onSuccess: () => {
       void queryClient.resetQueries({ queryKey: DECK_KEY })
       void queryClient.invalidateQueries({ queryKey: SUPER_KEY })
+      void queryClient.invalidateQueries({ queryKey: MATCHES_KEY })
       onRestart()
     },
     onError: (error) => console.error('Could not bring the sample people back', error),

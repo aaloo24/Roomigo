@@ -28,6 +28,33 @@ export type Database = {
         }
         Relationships: []
       }
+      conversations: {
+        Row: {
+          match_id: string
+          read_a: number | null
+          read_b: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          match_id: string
+          read_a?: number | null
+          read_b?: number | null
+        }
+        Update: {
+          match_id?: string
+          read_a?: number | null
+          read_b?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'conversations_match_id_fkey'
+            columns: ['match_id']
+            isOneToOne: true
+            referencedRelation: 'matches'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       filters: {
         Row: {
           age_max: number
@@ -70,6 +97,43 @@ export type Database = {
           {
             foreignKeyName: 'filters_id_fkey'
             columns: ['id']
+            isOneToOne: true
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      found_roommates: {
+        Row: {
+          found_at: string
+          match_id: string | null
+          through_app: boolean
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          found_at?: string
+          match_id?: string | null
+          through_app: boolean
+          user_id: string
+        }
+        Update: {
+          found_at?: string
+          match_id?: string | null
+          through_app?: boolean
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'found_roommates_match_id_fkey'
+            columns: ['match_id']
+            isOneToOne: false
+            referencedRelation: 'matches'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'found_roommates_user_id_fkey'
+            columns: ['user_id']
             isOneToOne: true
             referencedRelation: 'profiles'
             referencedColumns: ['id']
@@ -142,6 +206,86 @@ export type Database = {
           zone?: string
         }
         Relationships: []
+      }
+      matches: {
+        Row: {
+          created_at: string
+          id: string
+          user_a: string
+          user_b: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          user_a: string
+          user_b: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          user_a?: string
+          user_b?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'matches_user_a_fkey'
+            columns: ['user_a']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'matches_user_b_fkey'
+            columns: ['user_b']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      messages: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          match_id: string
+          sender_id: string
+          seq: number
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          id: string
+          match_id: string
+          sender_id: string
+          seq?: never
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          match_id?: string
+          sender_id?: string
+          seq?: never
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'messages_match_id_fkey'
+            columns: ['match_id']
+            isOneToOne: false
+            referencedRelation: 'conversations'
+            referencedColumns: ['match_id']
+          },
+          {
+            foreignKeyName: 'messages_sender_id_fkey'
+            columns: ['sender_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
       }
       preferences: {
         Row: {
@@ -326,14 +470,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      complete_profile: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
-      count_sample_swipes: {
-        Args: Record<PropertyKey, never>
-        Returns: number
-      }
+      complete_profile: { Args: Record<PropertyKey, never>; Returns: undefined }
+      count_sample_swipes: { Args: Record<PropertyKey, never>; Returns: number }
       discover: {
         Args: { p_limit?: number }
         Returns: {
@@ -370,15 +508,87 @@ export type Database = {
           super_note: string
         }[]
       }
-      join_waitlist: {
-        Args: { p_city: string; p_email: string }
-        Returns: undefined
+      found_roommate: { Args: { p_match?: string }; Returns: undefined }
+      join_waitlist: { Args: { p_city: string; p_email: string }; Returns: undefined }
+      look_again: { Args: Record<PropertyKey, never>; Returns: undefined }
+      matched_person: {
+        Args: { p_match: string }
+        Returns: {
+          age: number
+          area_ids: number[]
+          bio: string
+          budget_max: number
+          budget_min: number
+          budget_score: number
+          cleanliness: string
+          college: string
+          company: string
+          drinking: string
+          first_name: string
+          flat_status: string
+          food: string
+          food_score: number
+          gender: string
+          guests: string
+          id: string
+          is_demo: boolean
+          job_title: string
+          languages: string[]
+          lifestyle_score: number
+          location_score: number
+          move_in: string
+          occupation: string
+          occupation_score: number
+          photo_path: string
+          score: number
+          sleep: string
+          smoking: string
+        }[]
       }
+      my_matches: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          age: number
+          college: string
+          company: string
+          first_name: string
+          has_found: boolean
+          id: string
+          is_demo: boolean
+          is_new: boolean
+          job_title: string
+          last_at: string
+          last_body: string
+          last_is_mine: boolean
+          match_id: string
+          matched_at: string
+          occupation: string
+          photo_path: string
+          score: number
+          unread: number
+        }[]
+      }
+      read_chat: { Args: { p_match: string }; Returns: undefined }
       restart_samples: { Args: Record<PropertyKey, never>; Returns: undefined }
-      swipe: {
-        Args: { p_action: string; p_note?: string; p_target: string }
-        Returns: string
+      sample_reply: { Args: { p_match: string }; Returns: undefined }
+      send_message: {
+        Args: { p_body: string; p_id: string; p_match: string }
+        Returns: {
+          body: string
+          created_at: string
+          id: string
+          match_id: string
+          sender_id: string
+          seq: number
+        }
+        SetofOptions: {
+          from: '*'
+          to: 'messages'
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
+      swipe: { Args: { p_action: string; p_note?: string; p_target: string }; Returns: string }
     }
     Enums: {
       [_ in never]: never
@@ -402,9 +612,7 @@ export type Tables<
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])
     : never) = never,
-> = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
-}
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
       DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])[TableName] extends {
       Row: infer R
@@ -426,9 +634,7 @@ export type TablesInsert<
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
     : never) = never,
-> = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
-}
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
       Insert: infer I
     }
@@ -449,9 +655,7 @@ export type TablesUpdate<
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
     : never) = never,
-> = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
-}
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
       Update: infer U
     }
@@ -472,9 +676,7 @@ export type Enums<
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums']
     : never) = never,
-> = DefaultSchemaEnumNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
-}
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums'][EnumName]
   : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema['Enums']
     ? DefaultSchema['Enums'][DefaultSchemaEnumNameOrOptions]
@@ -488,9 +690,7 @@ export type CompositeTypes<
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes']
     : never) = never,
-> = PublicCompositeTypeNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
-}
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes'][CompositeTypeName]
   : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema['CompositeTypes']
     ? DefaultSchema['CompositeTypes'][PublicCompositeTypeNameOrOptions]

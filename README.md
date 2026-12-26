@@ -24,7 +24,7 @@ To open it on a phone on the same Wi-Fi, use `npm run dev:phone` and open the Ne
 | `npm run test:e2e` | The whole page in a browser, at desktop and phone size. Run `npx playwright install chromium` once first. |
 | `npm run build` | The production build |
 | `npm run test:db` | That people can't reach each other's data. Needs a local Supabase, see below. |
-| `npm run test:journey` | Signing up, the whole profile setup and editing, and discovering people, with real emails and photos on a local Supabase |
+| `npm run test:journey` | Signing up, the whole profile setup and editing, discovering people, matching and live chat between two people, with real emails and photos on a local Supabase |
 
 The last two need [Docker](https://www.docker.com/products/docker-desktop/). Run `npx supabase start` first and `npx supabase stop` afterwards. They never touch the live project.
 

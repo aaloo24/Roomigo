@@ -56,7 +56,4 @@ commit;
 
 -- Then choose who sees them. Put in the address the tester signs in with:
 --   insert into private.testers (user_id) select id from auth.users where email = 'tester@example.com';
--- And let one of them send that tester a super key:
---   insert into public.swipes (swiper_id, target_id, action, note)
---   select '5a3b1e00-0000-4000-8000-000000000002', user_id, 'super', 'Your flat is close to my office. Chai sometime?'
---   from private.testers;
+-- And let some of them send the testers a key: keys.sql

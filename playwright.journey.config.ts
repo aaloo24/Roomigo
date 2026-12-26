@@ -3,6 +3,7 @@ import { defineConfig, devices } from '@playwright/test'
 // The whole sign-up journey against a real copy of Supabase on this computer. Start that first: npx supabase start
 export default defineConfig({
   testDir: 'e2e-journey',
+  fullyParallel: true,
   timeout: 60_000,
   use: {
     baseURL: 'http://localhost:5174',

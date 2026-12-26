@@ -1,6 +1,7 @@
 import { Navigate, Outlet, useLocation } from 'react-router'
 import { LoadFailed } from '../../components/load-failed'
 import { Loading } from '../../components/loading'
+import { Live } from '../chat/live'
 import { useSession } from './session'
 
 export default function RequireSession() {
@@ -9,5 +10,10 @@ export default function RequireSession() {
   if (session.status === 'loading') return <Loading />
   if (session.status === 'failed') return <LoadFailed onRetry={() => window.location.reload()} />
   if (session.status === 'out') return <Navigate to="/signin" replace state={{ from: pathname }} />
-  return <Outlet />
+  return (
+    <>
+      <Live />
+      <Outlet />
+    </>
+  )
 }
