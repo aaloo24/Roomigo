@@ -11,7 +11,7 @@ export function SignOutButton() {
       type="button"
       onClick={() => leave.mutate()}
       disabled={leave.isPending}
-      className="hover:text-brand-deep cursor-pointer rounded-xl px-3.5 py-2.5 font-bold"
+      className="hover:text-brand-deep cursor-pointer rounded-xl px-3.5 py-2.5 font-bold whitespace-nowrap"
     >
       {leave.isError ? 'Try signing out again' : 'Sign out'}
     </button>

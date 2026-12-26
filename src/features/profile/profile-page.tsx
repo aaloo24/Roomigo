@@ -88,6 +88,13 @@ export default function ProfilePage() {
   return (
     <div className="min-h-dvh bg-[linear-gradient(140deg,#fff9f8,#fff3ee_45%,#fee6d9)]">
       <AppHeader>
+        <Link
+          to="/settings"
+          aria-label="Settings"
+          className="btn grid size-12 flex-none place-items-center rounded-2xl bg-white"
+        >
+          <Icon name="settings" />
+        </Link>
         <SignOutButton />
       </AppHeader>
       <main className="mx-auto grid max-w-[1120px] gap-10 px-4 pt-3 pb-28 sm:px-5 md:pb-16 lg:grid-cols-[360px_minmax(0,1fr)]">

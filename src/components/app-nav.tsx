@@ -4,11 +4,11 @@ import { useMatches } from '../features/matches/queries'
 import { Icon, type IconName } from './icon'
 import { PageHeader } from './page-header'
 
-// Saved joins this list when it is built.
 const tabs = [
   { to: '/discover', label: 'Discover', icon: 'star' },
   { to: '/matches', label: 'Matches', icon: 'keyOutline' },
   { to: '/chat', label: 'Chat', icon: 'chat' },
+  { to: '/saved', label: 'Saved', icon: 'bookmark' },
   { to: '/profile', label: 'Profile', icon: 'profile' },
 ] as const satisfies readonly { to: string; label: string; icon: IconName }[]
 
@@ -48,9 +48,9 @@ export function AppHeader({ children }: { children?: ReactNode }) {
             <NavLink
               key={to}
               to={to}
-              className="aria-[current=page]:text-brand-deep flex items-center gap-2 rounded-2xl px-3 py-2.5 font-bold lg:px-4 aria-[current=page]:bg-white"
+              className="aria-[current=page]:text-brand-deep flex items-center gap-2 rounded-2xl px-2.5 py-2.5 font-bold lg:px-4 aria-[current=page]:bg-white"
             >
-              <Icon name={icon} className="size-5" />
+              <Icon name={icon} className="hidden size-5 lg:block" />
               <Count news={news[to as keyof typeof news]} className="order-last" />
               {label}
             </NavLink>

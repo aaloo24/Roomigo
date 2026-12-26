@@ -10,6 +10,8 @@ type Props = {
   work: ReactNode
   chips: [IconName, ReactNode][]
   bio?: string | null
+  /** A round button in the lower right corner. */
+  corner?: ReactNode
   className?: string
   photoClassName?: string
 }
@@ -23,6 +25,7 @@ export function CardFace({
   work,
   chips,
   bio,
+  corner,
   className = '',
   photoClassName = '',
 }: Props) {
@@ -36,7 +39,9 @@ export function CardFace({
         {photo}
         {overlay}
       </div>
-      <div className="grid gap-2 px-3 pt-3 pb-3 text-left">
+      <div
+        className={`relative grid gap-2 px-3 pt-3 pb-3 text-left ${corner ? 'min-h-[132px] content-start pr-[68px]' : ''}`}
+      >
         <Title className="text-[25px] break-words">{title}</Title>
         <p className="text-[14.5px] font-semibold break-words text-[#33303a]">{work}</p>
         <p className="flex flex-wrap gap-2 text-sm font-semibold">
@@ -48,6 +53,7 @@ export function CardFace({
           ))}
         </p>
         {bio && <p className="line-clamp-3 text-[14.5px] leading-snug break-words">{bio}</p>}
+        {corner && <div className="absolute right-2.5 bottom-2.5">{corner}</div>}
       </div>
     </article>
   )

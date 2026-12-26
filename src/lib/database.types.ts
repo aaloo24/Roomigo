@@ -3,6 +3,40 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      blocks: {
+        Row: {
+          blocked_id: string
+          blocker_id: string
+          created_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          blocked_id: string
+          blocker_id: string
+          created_at?: string
+        }
+        Update: {
+          blocked_id?: string
+          blocker_id?: string
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'blocks_blocked_id_fkey'
+            columns: ['blocked_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'blocks_blocker_id_fkey'
+            columns: ['blocker_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       consents: {
         Row: {
           agreed_at: string
@@ -51,6 +85,40 @@ export type Database = {
             columns: ['match_id']
             isOneToOne: true
             referencedRelation: 'matches'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      favorites: {
+        Row: {
+          created_at: string
+          owner_id: string
+          person_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          owner_id: string
+          person_id: string
+        }
+        Update: {
+          created_at?: string
+          owner_id?: string
+          person_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'favorites_owner_id_fkey'
+            columns: ['owner_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'favorites_person_id_fkey'
+            columns: ['person_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
             referencedColumns: ['id']
           },
         ]
@@ -210,6 +278,7 @@ export type Database = {
       matches: {
         Row: {
           created_at: string
+          ended_at: string | null
           id: string
           user_a: string
           user_b: string
@@ -217,12 +286,14 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          ended_at?: string | null
           id?: string
           user_a: string
           user_b: string
         }
         Update: {
           created_at?: string
+          ended_at?: string | null
           id?: string
           user_a?: string
           user_b?: string
@@ -403,6 +474,85 @@ export type Database = {
         }
         Relationships: []
       }
+      reports: {
+        Row: {
+          closed_at: string | null
+          created_at: string
+          details: string | null
+          evidence: NonNullable<Json>
+          id: string
+          outcome: string | null
+          reason: string
+          reported_id: string | null
+          reported_name: string
+          reporter_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          closed_at?: string | null
+          created_at?: string
+          details?: string | null
+          evidence: NonNullable<Json>
+          id?: string
+          outcome?: string | null
+          reason: string
+          reported_id?: string | null
+          reported_name: string
+          reporter_id?: string | null
+        }
+        Update: {
+          closed_at?: string | null
+          created_at?: string
+          details?: string | null
+          evidence?: NonNullable<Json>
+          id?: string
+          outcome?: string | null
+          reason?: string
+          reported_id?: string | null
+          reported_name?: string
+          reporter_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'reports_reported_id_fkey'
+            columns: ['reported_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'reports_reporter_id_fkey'
+            columns: ['reporter_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      suspensions: {
+        Row: {
+          created_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'suspensions_user_id_fkey'
+            columns: ['user_id']
+            isOneToOne: true
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       swipes: {
         Row: {
           action: string
@@ -443,6 +593,39 @@ export type Database = {
           },
         ]
       }
+      verifications: {
+        Row: {
+          domain: string
+          email: string
+          kind: string
+          user_id: string
+          verified_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          domain: string
+          email: string
+          kind: string
+          user_id: string
+          verified_at?: string
+        }
+        Update: {
+          domain?: string
+          email?: string
+          kind?: string
+          user_id?: string
+          verified_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'verifications_user_id_fkey'
+            columns: ['user_id']
+            isOneToOne: true
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       waitlist: {
         Row: {
           city: string
@@ -470,8 +653,12 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      am_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      block_person: { Args: { p_target: string }; Returns: undefined }
+      close_report: { Args: { p_outcome: string; p_report: string }; Returns: undefined }
       complete_profile: { Args: Record<PropertyKey, never>; Returns: undefined }
       count_sample_swipes: { Args: Record<PropertyKey, never>; Returns: number }
+      delete_account: { Args: Record<PropertyKey, never>; Returns: undefined }
       discover: {
         Args: { p_limit?: number }
         Returns: {
@@ -506,10 +693,32 @@ export type Database = {
           sleep: string
           smoking: string
           super_note: string
+          verified_domain: string
+          verified_kind: string
         }[]
       }
+      end_match: { Args: { p_match: string }; Returns: undefined }
+      finish_email_check: { Args: { p_check: string }; Returns: string }
       found_roommate: { Args: { p_match?: string }; Returns: undefined }
       join_waitlist: { Args: { p_city: string; p_email: string }; Returns: undefined }
+      lift_pause: { Args: { p_person: string }; Returns: undefined }
+      list_reports: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string
+          details: string
+          evidence: Json
+          id: string
+          is_demo: boolean
+          is_paused: boolean
+          outcome: string
+          photo_path: string
+          reason: string
+          reported_id: string
+          reported_name: string
+          reports_about: number
+        }[]
+      }
       look_again: { Args: Record<PropertyKey, never>; Returns: undefined }
       matched_person: {
         Args: { p_match: string }
@@ -543,6 +752,17 @@ export type Database = {
           score: number
           sleep: string
           smoking: string
+          verified_domain: string
+          verified_kind: string
+        }[]
+      }
+      my_blocks: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          blocked_at: string
+          first_name: string
+          id: string
+          is_demo: boolean
         }[]
       }
       my_matches: {
@@ -566,11 +786,55 @@ export type Database = {
           photo_path: string
           score: number
           unread: number
+          verified_kind: string
+        }[]
+      }
+      my_saved: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          age: number
+          area_ids: number[]
+          bio: string
+          budget_max: number
+          budget_min: number
+          budget_score: number
+          cleanliness: string
+          college: string
+          company: string
+          drinking: string
+          first_name: string
+          flat_status: string
+          food: string
+          food_score: number
+          gender: string
+          guests: string
+          id: string
+          is_demo: boolean
+          is_match: boolean
+          job_title: string
+          languages: string[]
+          lifestyle_score: number
+          location_score: number
+          move_in: string
+          my_action: string
+          occupation: string
+          occupation_score: number
+          photo_path: string
+          score: number
+          sleep: string
+          smoking: string
+          verified_domain: string
+          verified_kind: string
         }[]
       }
       read_chat: { Args: { p_match: string }; Returns: undefined }
+      report_person: {
+        Args: { p_block?: boolean; p_details?: string; p_reason: string; p_target: string }
+        Returns: string
+      }
       restart_samples: { Args: Record<PropertyKey, never>; Returns: undefined }
       sample_reply: { Args: { p_match: string }; Returns: undefined }
+      save_person: { Args: { p_target: string }; Returns: string }
       send_message: {
         Args: { p_body: string; p_id: string; p_match: string }
         Returns: {
@@ -588,7 +852,15 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      start_email_check: {
+        Args: { p_email: string }
+        Returns: {
+          answer: string
+          check_id: string
+        }[]
+      }
       swipe: { Args: { p_action: string; p_note?: string; p_target: string }; Returns: string }
+      unblock_person: { Args: { p_target: string }; Returns: undefined }
     }
     Enums: {
       [_ in never]: never

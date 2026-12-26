@@ -1,4 +1,4 @@
-import { Link, Navigate, useParams } from 'react-router'
+import { Link, Navigate, useLocation, useParams } from 'react-router'
 import { AppHeader, TabBar } from '../../components/app-nav'
 import { buttonStyles } from '../../components/button-styles'
 import { Empty } from '../../components/empty'
@@ -15,6 +15,7 @@ import { showWhen } from './times'
 /** All chats, and the open one: side by side on a large screen, one at a time on a phone. */
 export default function ChatPage() {
   const { personId } = useParams()
+  const notice = (useLocation().state as { notice?: string } | null)?.notice
   const matches = useMatches()
   const profile = useMyProfile()
   const areas = useAreas()
@@ -35,6 +36,11 @@ export default function ChatPage() {
       <div className={personId ? 'hidden lg:block' : undefined}>
         <AppHeader />
       </div>
+      {notice && (
+        <p role="status" className="mx-auto mb-3 px-5 text-center font-semibold">
+          {notice}
+        </p>
+      )}
       <main
         className={`mx-auto flex min-h-0 w-full max-w-[1120px] flex-1 gap-5 lg:px-5 lg:pb-6 ${personId ? '' : 'pb-[76px] md:pb-0'}`}
       >
@@ -55,7 +61,10 @@ export default function ChatPage() {
             />
           </div>
         ) : personId ? (
-          <Empty title="This chat isn’t here" text="You can only chat with people you matched with.">
+          <Empty
+            title="This chat isn’t here"
+            text="You can chat with people while you’re matched. This match may have ended."
+          >
             <Link to="/chat" replace className={buttonStyles()}>
               See your chats
             </Link>

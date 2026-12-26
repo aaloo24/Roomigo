@@ -16,6 +16,8 @@ import { MatchMoment } from '../matches/match-moment'
 import { loadMatchScene } from '../matches/load-match-scene'
 import { MATCHES_KEY, useFound, useSetFound } from '../matches/queries'
 import { useAreas, useMyProfile } from '../profile/queries'
+import { BLOCKED_KEY } from '../safety/queries'
+import { SafetyActions } from '../safety/safety-actions'
 import { BATCH, countFilters, noFilters, restartSamples, sendSwipe, type Action, type Person } from './api'
 import { Deck } from './deck'
 import type { Mine } from './explain'
@@ -94,6 +96,13 @@ function Discover({ me, mine, areas }: { me: Me; mine: Mine; areas: Area[] }) {
     save.mutate({ person, action, note })
   }
 
+  const removed = (person: Person, notice: string) => {
+    setLastAction('pass')
+    setDecided((ids) => new Set(ids).add(person.id))
+    setOpen(undefined)
+    setMessage(notice)
+  }
+
   const askSuper = () => {
     if (superKey.data === false) setMessage('You’ve used today’s super key. You get a new one tomorrow.')
     else setOpen('super')
@@ -108,7 +117,7 @@ function Discover({ me, mine, areas }: { me: Me; mine: Mine; areas: Area[] }) {
 
   const onKey = useEffectEvent((event: KeyboardEvent) => {
     const busy = open || matched.length || event.repeat || event.altKey || event.ctrlKey || event.metaKey
-    if (busy || !top || (event.target as Element).closest('input, textarea, select')) return
+    if (busy || !top || (event.target as Element).closest('input, textarea, select, dialog')) return
     if (event.key === 'ArrowRight') act(top, 'key')
     if (event.key === 'ArrowLeft') act(top, 'pass')
   })
@@ -158,6 +167,7 @@ function Discover({ me, mine, areas }: { me: Me; mine: Mine; areas: Area[] }) {
                   lastAction={lastAction}
                   onAction={act}
                   onWhy={() => setOpen('why')}
+                  onMessage={setMessage}
                 />
               </div>
               <div className="mt-6 flex justify-center gap-[15px]">
@@ -216,6 +226,7 @@ function Discover({ me, mine, areas }: { me: Me; mine: Mine; areas: Area[] }) {
               >
                 <h2 className="mb-4 text-center text-xl">You and {top.first_name}</h2>
                 <PersonDetails person={top} mine={mine} areas={areas} />
+                <SafetyActions person={top} onBlocked={(notice) => removed(top, notice)} />
               </motion.div>
             </AnimatePresence>
           </aside>
@@ -225,6 +236,7 @@ function Discover({ me, mine, areas }: { me: Me; mine: Mine; areas: Area[] }) {
       {open === 'why' && top && (
         <Sheet title={`You and ${top.first_name}`} onClose={() => setOpen(undefined)}>
           <PersonDetails person={top} mine={mine} areas={areas} />
+          <SafetyActions person={top} onBlocked={(notice) => removed(top, notice)} />
         </Sheet>
       )}
       {open === 'super' && top && (
@@ -332,6 +344,7 @@ function NobodyLeft({ hasFilters, onFilters, onRestart }: NobodyProps) {
       void queryClient.resetQueries({ queryKey: DECK_KEY })
       void queryClient.invalidateQueries({ queryKey: SUPER_KEY })
       void queryClient.invalidateQueries({ queryKey: MATCHES_KEY })
+      void queryClient.invalidateQueries({ queryKey: BLOCKED_KEY })
       onRestart()
     },
     onError: (error) => console.error('Could not bring the sample people back', error),

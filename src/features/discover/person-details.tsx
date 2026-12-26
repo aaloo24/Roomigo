@@ -6,6 +6,7 @@ import { soft } from '../../lib/motion'
 import type { Area } from '../profile/api'
 import { habitChip, habitNames, label, showBudget } from '../profile/options'
 import type { Details } from './api'
+import { VerifiedLine } from '../profile/verified'
 import { explain, type Mine } from './explain'
 
 const flats = { have: 'Has a flat', need: 'Needs a flat', either: 'Has no preference' }
@@ -74,6 +75,7 @@ export function PersonDetails({ person, mine, areas }: { person: Details; mine: 
   return (
     <div className="grid gap-6">
       <Ring score={person.score} />
+      <VerifiedLine person={person} />
       <ul className="grid gap-3.5">
         {factors.map(([icon, name, value], index) => (
           <li key={name} className="grid grid-cols-[24px_1fr_88px_46px] items-center gap-3 text-[15px] font-semibold">

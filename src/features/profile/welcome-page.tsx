@@ -55,7 +55,16 @@ function Steps({ data, onFinished }: { data: MyProfile; onFinished: () => void }
   return (
     <div className="min-h-dvh bg-[linear-gradient(140deg,#fff9f8,#fff3ee_45%,#fee6d9)]">
       <PageHeader>
-        <SignOutButton />
+        <div className="flex items-center gap-1">
+          <Link
+            to="/settings"
+            aria-label="Settings"
+            className="btn grid size-12 flex-none place-items-center rounded-2xl bg-white"
+          >
+            <Icon name="settings" />
+          </Link>
+          <SignOutButton />
+        </div>
       </PageHeader>
       <main className="mx-auto grid max-w-[1120px] gap-12 px-4 pb-16 sm:px-5 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="grid min-w-0 content-start gap-7">

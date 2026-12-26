@@ -8,6 +8,7 @@ import { Loading } from '../../components/loading'
 import { bouncy } from '../../lib/motion'
 import { workLine } from '../discover/explain'
 import { PersonPhoto } from '../profile/person-photo'
+import { VerifiedMark } from '../profile/verified'
 import type { Match } from './api'
 import { useMatches } from './queries'
 
@@ -40,7 +41,7 @@ function MatchCard({ match, index }: { match: Match; index: number }) {
         </span>
         <span className="grid gap-0.5 px-2 pt-3">
           <b className="text-lg leading-tight font-extrabold break-words">
-            {match.first_name}, {match.age}
+            {match.first_name}, {match.age} <VerifiedMark kind={match.verified_kind} />
           </b>
           <span className="text-soft text-[14.5px] leading-snug break-words">
             {match.has_found ? 'Found a roommate' : workLine(match)}

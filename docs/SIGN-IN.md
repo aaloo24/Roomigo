@@ -26,6 +26,8 @@ The Google button appears on the sign-in page by itself once Google is switched 
 
 ## 3. Codes by email, for everyone
 
+This is also what makes the college or work badge work for addresses other than your own.
+
 On the free plan, Supabase sends only to the project owner, and its email text can't be changed. Connecting your own email service lifts both limits.
 
 1. In Supabase, [Authentication, Emails, SMTP Settings](https://supabase.com/dashboard/project/zzcjpdbnsnnqbtcabadz/auth/smtp), switch on custom SMTP and enter the details from the email service.

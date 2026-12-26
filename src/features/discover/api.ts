@@ -3,7 +3,8 @@ import { todayInIndia } from '../../lib/dates'
 import { getSupabase } from '../../lib/supabase'
 
 type Row = Database['public']['Functions']['discover']['Returns'][number]
-type MaybeEmpty = 'college' | 'company' | 'job_title' | 'bio' | 'photo_path' | 'super_note'
+type MaybeEmpty =
+  'college' | 'company' | 'job_title' | 'bio' | 'photo_path' | 'super_note' | 'verified_kind' | 'verified_domain'
 // The generated types can't tell which columns of a function may be empty.
 export type Person = Omit<Row, MaybeEmpty> & { [K in MaybeEmpty]: string | null }
 /** What someone shares, without how they came into the deck. */

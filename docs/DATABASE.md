@@ -32,7 +32,7 @@ Everyone can read and change only their own rows, enforced by row level security
 
 - `profile_private` refuses anyone under 18, counted by the date in India.
 - `completed_at` can only be set by `complete_profile()`, which checks that every part is filled in. Supabase's advisor warns that signed-in people can call it. That is intended: it only touches the caller's own row.
-- Deleting a user in Supabase deletes all their rows, but not their photo files. Account deletion in step 5 must do both.
+- Deleting a user in Supabase deletes all their rows, but not their photo files. `delete_account()` therefore refuses until the app has deleted the photos.
 
 ## Photos
 
@@ -85,6 +85,31 @@ Live updates use private Supabase Realtime channels, with rules on `realtime.mes
 If live updates are down, the app looks for news every 20 seconds.
 
 Supabase's advisor warns about these functions as it does for `discover`. That is intended. It also notes that `conversations` has security on and no rules, which is what keeps it closed.
+
+## Saved, safety and account
+
+| Part | What it does |
+| --- | --- |
+| `favorites` | Who someone saved. Owner only. `my_saved()` shows only those the owner may still see. |
+| `blocks` | Who blocked whom. Closed to the browser; the blocker sees their own list through `my_blocks()`. |
+| `matches.ended_at` | Set by `end_match()`. The chat closes for both, and is deleted 90 days later. |
+| `private.is_open(match)` | Whether a match can still be opened: not ended, no block, nobody paused. Every match and chat function and the rules on `matches` and `messages` use it. |
+| `reports` | Reason, words, and a copy of what the reporter could see, with the last 50 messages. Stays when an account is deleted, for up to a year. |
+| `suspensions` | Paused accounts. Only a person who reads reports can add or lift one. |
+| `private.admins` | Who may read reports, at `/reports` in the app |
+| `verifications` | The confirmed college or work address. Others see only the kind and the domain. |
+| `delete_account()` | Deletes the caller's account, everything that hangs on it and their waitlist entry |
+| `private.clean_up()` | Runs every night at 3:00 in India through `pg_cron` |
+
+To let someone read reports, run this in the SQL editor:
+
+```sql
+insert into private.admins (user_id) select id from auth.users where email = 'name@example.com';
+```
+
+The email check uses Supabase Auth to send the code, so one email service covers it and signing in. The code opens a second sign-in, in memory only, that proves who owns the address. `finish_email_check()` is called with that second sign-in, gives the badge to the person who asked, and removes the empty account Auth made for the address. Domains that anyone can use, such as gmail.com, are listed in `private.open_mail_domains`. The badge shows that someone can read mail at that domain. It does not prove who they are.
+
+A blocked person whose app is already listening can still see whether the other is online until their live connection renews. The app itself stops listening at once.
 
 ## Sample people
 

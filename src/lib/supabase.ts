@@ -23,3 +23,11 @@ export function getSupabase(): Promise<Supabase> {
   )
   return client
 }
+
+/** A second sign-in beside the normal one. It lives in memory only and never touches the person's own session. */
+export async function createSideClient(): Promise<Supabase> {
+  const { createClient } = await import('@supabase/supabase-js')
+  return createClient<Database>(import.meta.env.VITE_SUPABASE_URL!, import.meta.env.VITE_SUPABASE_ANON_KEY!, {
+    auth: { storageKey: 'side', persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  })
+}

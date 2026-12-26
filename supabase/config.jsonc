@@ -19,8 +19,8 @@
       "otp_length": 6,
       "otp_expiry": 3600,
       "template": {
-        "magic_link": { "subject": "Your Roomigo sign-in code", "content_path": "./supabase/templates/sign-in.html" },
-        "confirmation": { "subject": "Your Roomigo sign-in code", "content_path": "./supabase/templates/sign-in.html" }
+        "magic_link": { "subject": "Your Roomigo code", "content_path": "./supabase/templates/sign-in.html" },
+        "confirmation": { "subject": "Your Roomigo code", "content_path": "./supabase/templates/sign-in.html" }
       }
     }
   }

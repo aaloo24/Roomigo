@@ -4,7 +4,6 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, Navigate, useLocation } from 'react-router'
-import { z } from 'zod'
 import { buttonStyles } from '../../components/button-styles'
 import { FieldError, TextField } from '../../components/form'
 import { Icon } from '../../components/icon'
@@ -15,19 +14,10 @@ import { site } from '../../config/site'
 import { bouncy, soft } from '../../lib/motion'
 import { checkCode, goToGoogle, isGoogleReady, isInAppBrowser, sendCode } from './auth-api'
 import { explain } from './messages'
+import { codeSchema, emailSchema } from './schemas'
 import { useSession } from './session'
 
 const RESEND_SECONDS = 60 // Supabase refuses a second email to the same person sooner than this
-
-const emailSchema = z.object({
-  email: z.string().trim().toLowerCase().pipe(z.email('Enter a full email address, like name@example.com')),
-})
-const codeSchema = z.object({
-  code: z
-    .string()
-    .transform((value) => value.replace(/\s/g, ''))
-    .pipe(z.string().regex(/^\d{6,10}$/, 'Enter the number from the email')),
-})
 
 function GoogleButton({ onError }: { onError: (message: string) => void }) {
   const [leaving, setLeaving] = useState(false)

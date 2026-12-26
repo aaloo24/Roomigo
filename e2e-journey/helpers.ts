@@ -5,7 +5,7 @@ const MAIL = 'http://127.0.0.1:54324/api/v1'
 
 export const newEmail = () => `asha.${Date.now()}.${Math.floor(Math.random() * 1e6)}@example.com`
 
-async function lastMail(page: Page, email: string) {
+export async function lastMail(page: Page, email: string) {
   let html = ''
   await expect(async () => {
     const found = await page.request.get(`${MAIL}/search`, { params: { query: `to:${email}` } })

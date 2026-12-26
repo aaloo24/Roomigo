@@ -17,6 +17,8 @@ import type { Area } from '../profile/api'
 import { CardFace } from '../profile/card-face'
 import { shortBudget } from '../profile/options'
 import { PersonPhoto } from '../profile/person-photo'
+import { VerifiedMark } from '../profile/verified'
+import { SaveButton } from '../saved/save-button'
 import type { Action, Person } from './api'
 import { bestArea, workLine, type Mine } from './explain'
 
@@ -41,9 +43,10 @@ type CardProps = {
   pull: MotionValue<number>
   onAction: (action: Action) => void
   onWhy: () => void
+  onMessage: (message: string) => void
 }
 
-function DeckCard({ person, mine, areas, isTop, pull, onAction, onWhy }: CardProps) {
+function DeckCard({ person, mine, areas, isTop, pull, onAction, onWhy, onMessage }: CardProps) {
   const isPresent = useIsPresent()
   const isStill = useReducedMotion()
   const isLive = isTop && isPresent
@@ -172,7 +175,11 @@ function DeckCard({ person, mine, areas, isTop, pull, onAction, onWhy }: CardPro
               </motion.span>
             </>
           }
-          title={`${person.first_name}, ${person.age}`}
+          title={
+            <>
+              {person.first_name}, {person.age} <VerifiedMark kind={person.verified_kind} />
+            </>
+          }
           work={workLine(person)}
           chips={[
             ['wallet', shortBudget(person.budget_min, person.budget_max)],
@@ -180,13 +187,14 @@ function DeckCard({ person, mine, areas, isTop, pull, onAction, onWhy }: CardPro
             ...(person.flat_status === 'have' ? [['home', 'Has a flat'] as ['home', string]] : []),
           ]}
           bio={person.bio}
+          corner={<SaveButton person={person} onMessage={onMessage} isBlocked={() => Math.abs(x.get()) >= 6} />}
         />
       </motion.div>
     </motion.div>
   )
 }
 
-type Props = Pick<CardProps, 'mine' | 'areas' | 'onWhy'> & {
+type Props = Pick<CardProps, 'mine' | 'areas' | 'onWhy' | 'onMessage'> & {
   people: Person[]
   lastAction: Action
   onAction: (person: Person, action: Action) => void

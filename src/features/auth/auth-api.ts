@@ -30,6 +30,12 @@ export async function signOut() {
   if (error) throw error
 }
 
+export async function signOutEverywhere() {
+  const supabase = await getSupabase()
+  const { error } = await supabase.auth.signOut({ scope: 'global' })
+  if (error) throw error
+}
+
 /** Google is offered only once it is switched on in the Supabase dashboard; before that it leads to an error page. */
 export async function isGoogleReady(): Promise<boolean> {
   const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/auth/v1/settings`, {

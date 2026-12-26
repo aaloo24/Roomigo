@@ -52,6 +52,15 @@ select id, flat_status, 'Delhi NCR',
   budget_min, budget_max, current_date + in_days, open_to::text[]
 from sample on conflict (id) do nothing;
 
+-- Some of them have the college or work badge. The addresses can't exist.
+insert into public.verifications (user_id, email, domain, kind)
+select s.id, 'sample-' || s.n || '@' || b.domain, b.domain, b.kind
+from sample s join (values
+  ('Rohit', 'college.example', 'college'), ('Kabir', 'company.example', 'work'), ('Dev', 'college.example', 'college'),
+  ('Pranav', 'company.example', 'work'), ('Shweta', 'company.example', 'work'), ('Ananya', 'college.example', 'college')
+) as b (first_name, domain, kind) using (first_name)
+on conflict do nothing;
+
 commit;
 
 -- Then choose who sees them. Put in the address the tester signs in with:

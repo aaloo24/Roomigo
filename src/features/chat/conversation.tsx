@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { motion } from 'framer-motion'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { buttonStyles } from '../../components/button-styles'
 import { Icon } from '../../components/icon'
 import { Sheet } from '../../components/sheet'
@@ -13,6 +13,8 @@ import { FoundSheet } from '../matches/found-sheet'
 import { useMatchedPerson } from '../matches/queries'
 import type { Area } from '../profile/api'
 import { Avatar } from '../profile/person-photo'
+import { VerifiedMark } from '../profile/verified'
+import { SafetyActions } from '../safety/safety-actions'
 import type { Message, Thread } from './api'
 import { Composer } from './composer'
 import { queue, retry, useOutbox, type Pending } from './outbox'
@@ -28,6 +30,7 @@ export function Conversation({ match, mine, areas }: Props) {
   const isOnline = useOnline(match.id, !match.is_demo)
   const [open, setOpen] = useState<'person' | 'found'>()
   const send = sender(queryClient)
+  const navigate = useNavigate()
 
   useMarkAsRead(match, !!thread.data)
 
@@ -48,7 +51,10 @@ export function Conversation({ match, mine, areas }: Props) {
         >
           <Avatar person={match} className="size-[52px] text-2xl" />
           <span className="grid min-w-0">
-            <h1 className="truncate text-[21px]">{match.first_name}</h1>
+            <span className="flex items-center gap-1.5">
+              <h1 className="truncate text-[21px]">{match.first_name}</h1>
+              <VerifiedMark kind={match.verified_kind} />
+            </span>
             <span role="status" className="text-soft flex items-center gap-1.5 text-sm font-semibold">
               {match.is_demo ? (
                 'Sample person'
@@ -104,6 +110,11 @@ export function Conversation({ match, mine, areas }: Props) {
           >
             <Icon name="home" />I found my roommate
           </button>
+          <SafetyActions
+            person={match}
+            matchId={match.match_id}
+            onBlocked={(notice) => void navigate('/chat', { replace: true, state: { notice } })}
+          />
         </Sheet>
       )}
       {open === 'found' && <FoundSheet matchId={match.match_id} onClose={() => setOpen(undefined)} />}

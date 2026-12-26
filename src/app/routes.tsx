@@ -11,6 +11,10 @@ const RequireSession = lazy(() => import('../features/auth/require-session'))
 const DiscoverPage = lazy(() => import('../features/discover/discover-page'))
 const MatchesPage = lazy(() => import('../features/matches/matches-page'))
 const ChatPage = lazy(() => import('../features/chat/chat-page'))
+const SavedPage = lazy(() => import('../features/saved/saved-page'))
+const SettingsPage = lazy(() => import('../features/settings/settings-page'))
+const GoodbyePage = lazy(() => import('../features/settings/goodbye-page'))
+const ReportsPage = lazy(() => import('../features/safety/reports-page'))
 const WelcomePage = lazy(() => import('../features/profile/welcome-page'))
 const ProfilePage = lazy(() => import('../features/profile/profile-page'))
 const EditPage = lazy(() => import('../features/profile/edit-page'))
@@ -24,10 +28,14 @@ export function AppRoutes() {
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route element={<AccountShell />}>
           <Route path="/signin" element={<SignInPage />} />
+          <Route path="/goodbye" element={<GoodbyePage />} />
           <Route element={<RequireSession />}>
             <Route path="/discover" element={<DiscoverPage />} />
             <Route path="/matches" element={<MatchesPage />} />
             <Route path="/chat/:personId?" element={<ChatPage />} />
+            <Route path="/saved" element={<SavedPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/reports" element={<ReportsPage />} />
             <Route path="/welcome" element={<WelcomePage />} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/profile/edit/:section" element={<EditPage />} />
