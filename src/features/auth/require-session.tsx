@@ -2,6 +2,7 @@ import { Navigate, Outlet, useLocation } from 'react-router'
 import { LoadFailed } from '../../components/load-failed'
 import { Loading } from '../../components/loading'
 import { Live } from '../chat/live'
+import { AgreeAgain } from '../legal/agree-again'
 import { Paused } from '../safety/paused'
 import { useSession } from './session'
 
@@ -15,7 +16,9 @@ export default function RequireSession() {
     <>
       <Live />
       <Paused>
-        <Outlet />
+        <AgreeAgain>
+          <Outlet />
+        </AgreeAgain>
       </Paused>
     </>
   )

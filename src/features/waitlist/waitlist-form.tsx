@@ -32,7 +32,12 @@ export function WaitlistForm() {
       setJoinedCity(entry.city)
     } catch (error) {
       console.error('Could not join the waitlist', error)
-      setError('root', { message: 'We couldn’t save that. Check your internet connection and try again.' })
+      const isBusy = (error as { code?: string }).code === 'PT429' // the limit in the database
+      setError('root', {
+        message: isBusy
+          ? 'Many people are joining from your network right now. Please try again in an hour.'
+          : 'We couldn’t save that. Check your internet connection and try again.',
+      })
     }
   })
 

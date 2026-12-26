@@ -228,53 +228,57 @@ function Log({ match, thread, onRetry }: { match: Match; thread: Thread; onRetry
               </span>
             </p>
           )}
-          <ol role="log" aria-label="Messages" className="grid">
-            {items.map((item, index) => {
-              const before = items[index - 1]
-              const startsDay = !before || !isSameDay(before.created_at, item.created_at)
-              const isFirst = !areTogether(before, item)
-              const isLast = !areTogether(item, items[index + 1])
-              return (
-                <li key={item.id} className={isFirst ? 'mt-4 first:mt-0' : 'mt-1.5'}>
-                  {startsDay && (
-                    <p className="text-soft mb-4 text-center text-[13.5px] font-semibold">{showDay(item.created_at)}</p>
-                  )}
-                  <motion.div
-                    initial={item.isFresh ? { y: 36, scale: 0.7, opacity: 0 } : false}
-                    animate={{ y: 0, scale: 1, opacity: 1 }}
-                    transition={{ type: 'spring', stiffness: 170, damping: 17 }}
-                    className={`flex gap-3 ${item.isMine ? 'origin-bottom-right justify-end' : 'origin-bottom-left'}`}
-                  >
-                    {!item.isMine &&
-                      (isFirst ? (
-                        <Avatar person={match} className="mt-1 size-11 text-lg" />
-                      ) : (
-                        <span className="w-11 flex-none" />
-                      ))}
-                    <div className={`max-w-[min(78%,30em)] min-w-0 ${item.isMine ? 'grid justify-items-end' : ''}`}>
-                      <p
-                        className={`w-fit max-w-full rounded-[20px] px-4 py-3 text-[16.5px] leading-normal break-words whitespace-pre-line ${item.isMine ? 'bg-[#d04400] font-semibold text-white' : 'bg-[#f1ecec]'} ${item.state && item.state !== 'sent' ? 'opacity-75' : ''}`}
-                      >
-                        <span className="sr-only">{item.isMine ? 'You: ' : `${match.first_name}: `}</span>
-                        {item.body}
+          <div role="log" aria-label="Messages">
+            <ol className="grid">
+              {items.map((item, index) => {
+                const before = items[index - 1]
+                const startsDay = !before || !isSameDay(before.created_at, item.created_at)
+                const isFirst = !areTogether(before, item)
+                const isLast = !areTogether(item, items[index + 1])
+                return (
+                  <li key={item.id} className={isFirst ? 'mt-4 first:mt-0' : 'mt-1.5'}>
+                    {startsDay && (
+                      <p className="text-soft mb-4 text-center text-[13.5px] font-semibold">
+                        {showDay(item.created_at)}
                       </p>
-                      {item.state === 'sending' ? (
-                        <span className="mx-3 mt-1.5 text-[13px] text-[#5f5964]">Sending…</span>
-                      ) : item.state === 'failed' || item.state === 'too_fast' ? (
-                        <span className="mx-3 mt-1.5 text-[13px] font-semibold text-[#b91c1c]">Not sent</span>
-                      ) : (
-                        isLast && (
-                          <time dateTime={item.created_at} className="mx-3 mt-1.5 block text-[13px] text-[#5f5964]">
-                            {showTime(item.created_at)}
-                          </time>
-                        )
-                      )}
-                    </div>
-                  </motion.div>
-                </li>
-              )
-            })}
-          </ol>
+                    )}
+                    <motion.div
+                      initial={item.isFresh ? { y: 36, scale: 0.7, opacity: 0 } : false}
+                      animate={{ y: 0, scale: 1, opacity: 1 }}
+                      transition={{ type: 'spring', stiffness: 170, damping: 17 }}
+                      className={`flex gap-3 ${item.isMine ? 'origin-bottom-right justify-end' : 'origin-bottom-left'}`}
+                    >
+                      {!item.isMine &&
+                        (isFirst ? (
+                          <Avatar person={match} className="mt-1 size-11 text-lg" />
+                        ) : (
+                          <span className="w-11 flex-none" />
+                        ))}
+                      <div className={`max-w-[min(78%,30em)] min-w-0 ${item.isMine ? 'grid justify-items-end' : ''}`}>
+                        <p
+                          className={`w-fit max-w-full rounded-[20px] px-4 py-3 text-[16.5px] leading-normal break-words whitespace-pre-line ${item.isMine ? 'bg-[#d04400] font-semibold text-white' : 'bg-[#f1ecec]'} ${item.state && item.state !== 'sent' ? 'opacity-75' : ''}`}
+                        >
+                          <span className="sr-only">{item.isMine ? 'You: ' : `${match.first_name}: `}</span>
+                          {item.body}
+                        </p>
+                        {item.state === 'sending' ? (
+                          <span className="mx-3 mt-1.5 text-[13px] text-[#5f5964]">Sending…</span>
+                        ) : item.state === 'failed' || item.state === 'too_fast' ? (
+                          <span className="mx-3 mt-1.5 text-[13px] font-semibold text-[#b91c1c]">Not sent</span>
+                        ) : (
+                          isLast && (
+                            <time dateTime={item.created_at} className="mx-3 mt-1.5 block text-[13px] text-[#5f5964]">
+                              {showTime(item.created_at)}
+                            </time>
+                          )
+                        )}
+                      </div>
+                    </motion.div>
+                  </li>
+                )
+              })}
+            </ol>
+          </div>
           {failed && (
             <p role="alert" className="mt-3 text-right text-[14.5px] font-semibold">
               {failed === 'too_fast'

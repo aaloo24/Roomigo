@@ -21,7 +21,7 @@ To open it on a phone on the same Wi-Fi, use `npm run dev:phone` and open the Ne
 | `npm run typecheck` | Types |
 | `npm run lint` | Code rules |
 | `npm test` | Unit and form tests |
-| `npm run test:e2e` | The whole page in a browser, at desktop and phone size. Run `npx playwright install chromium` once first. |
+| `npm run test:e2e` | The finished build in a browser, with the headers it gets on Vercel, at desktop and phone size. Run `npx playwright install chromium` once first. |
 | `npm run build` | The production build |
 | `npm run test:db` | That people can't reach each other's data. Needs a local Supabase, see below. |
 | `npm run test:journey` | Signing up, the whole profile setup and editing, discovering people, matching and live chat between two people, saving, blocking, reporting and deleting an account, with real emails and photos on a local Supabase |
@@ -30,13 +30,17 @@ The last two need [Docker](https://www.docker.com/products/docker-desktop/). Run
 
 GitHub runs everything except `test:e2e` on every pull request.
 
+## Put it online
+
+Follow [docs/LAUNCH.md](docs/LAUNCH.md). It has the steps for Vercel and the list to go through before inviting people.
+
 ## Set up sign-in
 
 This is done once, in the dashboards. The steps are in [docs/SIGN-IN.md](docs/SIGN-IN.md).
 
 ## Change the name or the launch city
 
-Both are in `src/config/site.ts`, and only there.
+Both are in `src/config/site.ts`, and only there. `public/link-preview.jpg` shows the tagline but not the name.
 
 ## Pictures
 

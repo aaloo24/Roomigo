@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
+import { Contact } from '../../components/contact'
 import { Failed } from '../../components/failed'
 import { Icon, type IconName } from '../../components/icon'
 import { PageHeader } from '../../components/page-header'
@@ -89,9 +90,16 @@ export default function SettingsPage() {
             </button>
           </div>
         </Block>
-        <Link to="/privacy" className="text-soft mt-2 text-[15px] underline">
-          How we use your information
-        </Link>
+        <p className="text-soft mt-2 text-[15px]">
+          <Link to="/privacy" className="underline">
+            How we use your information
+          </Link>
+          {' · '}
+          <Link to="/terms" className="underline">
+            Terms of use
+          </Link>
+          <Contact before=" · Write to" after="" />
+        </p>
       </main>
       {isDeleting && <DeleteSheet onClose={() => setIsDeleting(false)} />}
     </div>

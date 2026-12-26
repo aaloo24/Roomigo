@@ -18,6 +18,7 @@ export default function GoodbyePage() {
       <PageHeader />
       <main className="flex flex-1 px-5 pb-16">
         <Empty
+          heading="h1"
           title="Your account is deleted"
           text={`Thank you for trying ${site.name}. If you need a roommate again, you’re welcome back.`}
         >

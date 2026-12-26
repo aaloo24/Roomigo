@@ -36,7 +36,13 @@ test('goes through everyone once, and nobody comes back', async ({ page }) => {
   expect(met.length).toBe(14)
   expect(new Set(met).size).toBe(14)
   await page.reload()
-  await expect(nobody(page)).toBeVisible()
+  // A member from another test may have joined in the meantime, but no sample person comes back.
+  while (!(await nobody(page).or(topCard(page)).innerText()).includes('You’ve met everyone')) {
+    await expect(topCard(page).getByText('Sample')).toBeHidden()
+    const name = await topName(page)
+    await button(page, /^Skip /).click()
+    await expect(topCard(page).getByRole('heading', { name: new RegExp(`^${name},`) })).toHaveCount(0)
+  }
 
   await button(page, /bring the sample people back/).click()
   await expect(topCard(page)).toBeVisible()

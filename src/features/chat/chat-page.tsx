@@ -96,7 +96,7 @@ function ChatList({ matches, openId, className }: { matches: Match[]; openId?: s
       <Title className="mb-4 text-3xl">Chat</Title>
       {quiet.length > 0 && (
         <>
-          <h3 className="mb-2.5 text-base">Say hello</h3>
+          <h2 className="mb-2.5 text-base">Say hello</h2>
           <ul className="-mx-1 mb-5 flex gap-3 overflow-x-auto px-1 pt-1 pb-2">
             {quiet.map((match) => (
               <li key={match.match_id}>

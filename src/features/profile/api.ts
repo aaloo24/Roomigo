@@ -1,5 +1,5 @@
 import { getSupabase } from '../../lib/supabase'
-import { PRIVACY_VERSION } from '../legal/version'
+import { agree } from '../legal/api'
 import type { SectionId } from './options'
 import type { Basics, Lifestyle, Search, Work } from './schemas'
 
@@ -47,9 +47,7 @@ export type Area = Awaited<ReturnType<typeof loadAreas>>[number]
 export async function saveBasics(id: string, values: Basics, agreed: boolean) {
   const supabase = await getSupabase()
   // Consent comes first, so nothing personal is ever stored without it.
-  if (agreed) {
-    check(await supabase.from('consents').insert({ user_id: id, document: 'privacy', version: PRIVACY_VERSION }))
-  }
+  if (agreed) await agree(id)
   check(
     await supabase
       .from('profile_private')

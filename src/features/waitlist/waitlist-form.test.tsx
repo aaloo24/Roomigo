@@ -43,6 +43,15 @@ test('asks for the name of another city and saves it', async () => {
   expect(save).toHaveBeenCalledWith({ email: 'asha@example.com', city: 'Jaipur' })
 })
 
+test('says when too many people join from one network', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  save.mockRejectedValueOnce({ code: 'PT429' })
+  render(<WaitlistForm />)
+  await userEvent.type(screen.getByLabelText('Email'), 'asha@example.com')
+  await send()
+  expect(await screen.findByRole('alert')).toHaveTextContent('in an hour')
+})
+
 test('keeps the form and what was typed when saving fails, so it can be sent again', async () => {
   vi.spyOn(console, 'error').mockImplementation(() => {})
   save.mockRejectedValueOnce(new Error('offline'))

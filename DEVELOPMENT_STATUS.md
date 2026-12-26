@@ -37,7 +37,7 @@ Left for later steps on purpose: a match when two people send each other a key (
 
 Left for later on purpose: an email about unread messages (needs an email service).
 
-## Step 5: saved profiles, settings and safety (ready for testing)
+## Step 5: saved profiles, settings and safety (done)
 
 - Save people with the bookmark on their card. The Saved screen keeps them, and a key can still be sent to someone who was skipped.
 - Block, report and end a match, from a person's details in the deck, the Saved screen and the chat. Chats close at once on both devices.
@@ -46,24 +46,23 @@ Left for later on purpose: an email about unread messages (needs an email servic
 - Settings: the badge, blocked people, sign out on every device, and deleting the account with everything in it.
 - Every night the database removes ended matches after 90 days and reports after a year.
 
-Known limits: a paused person can delete their account and sign up again, and there is no way yet to answer a pause.
+Known limit: a paused person can delete their account and sign up again.
+
+## Step 6: ready for real users (ready for testing)
+
+- The waitlist refuses more than 30 new emails an hour from one network and 1,000 in all.
+- Terms of use, and members are asked to agree again when the terms or the privacy page change.
+- A contact address on the site and for paused people, once `VITE_CONTACT_EMAIL` is set.
+- A screen with a way on when something breaks, and a tab that is still open during a new release loads itself again.
+- The landing page is in the HTML, so search engines can read it. Page titles, app icon, link preview, and it can be added to a home screen.
+- Settings for Vercel, with security headers. The browser tests run on the finished build with those headers.
+- The deck is almost three times faster with 10,000 members, measured on a local copy.
+- An automatic accessibility check of 14 screens at two sizes, with its few findings fixed.
 
 ## Before the public launch
 
-- Take out the sample people with `supabase/demo/remove.sql`.
-- Ask existing members to agree again when the privacy page changes.
-- Decide who reads reports, how fast, and where a paused person can ask for another look.
-- An email service for sign-in codes and the college or work badge. Until then Supabase sends only to the owner's address, a few emails an hour, and with a link instead of a code.
-- Google sign-in published, not in testing.
-- The privacy page checked by a lawyer.
+Everything left is in [docs/LAUNCH.md](docs/LAUNCH.md). Most of it needs an account, a decision or a person, not code. Not done by code yet: an email about unread messages, which needs the email service first.
 
-- Hero and profile pictures with clear rights.
-- Bot protection on the waitlist form. Anyone can currently send made-up emails to it.
-- A contact address and a full privacy page.
-- Pre-render the landing page, so search engines get its text without running JavaScript.
-- Measure the 3D on a real mid-range phone.
-- Separate Supabase projects for development and production.
+## Next
 
-## Next: step 6, ready for real users
-
-Not started. It begins when step 5 has been tested.
+Stage 1 is complete when step 6 has been tested. Stage 1.5 (analytics) and Stage 2 (rooms) start only when the owner asks.

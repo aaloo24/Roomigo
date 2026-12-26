@@ -10,8 +10,11 @@ Supabase PostgreSQL. Every change is a numbered file in `supabase/migrations/`, 
 | `email` | text | Lower case, unique, at most 254 characters |
 | `city` | text | 2 to 60 characters |
 | `created_at` | timestamptz | When they joined |
+| `source` | text | The visitor's network, scrambled with a secret in `private.waitlist_salt`. Removed after a day. |
 
 The browser can't read or write this table. It can only call `join_waitlist(p_email, p_city)`, which adds a row and returns nothing. A repeated email is ignored and gets the same answer as a new one, so the form doesn't reveal who has joined.
+
+One network can add 30 new emails an hour, and everyone together 1,000. Over that it answers 429 and the form says to try later. To change the numbers, replace `join_waitlist` in a new migration. This slows made-up signups down. Someone with many networks can still add some, so confirm addresses by email before relying on the list.
 
 Supabase's security advisor warns that `join_waitlist` runs with its owner's rights and is open to visitors. That is intended: it is the only way in, and it can only add one checked row.
 
@@ -27,7 +30,7 @@ Everyone can read and change only their own rows, enforced by row level security
 | `profile_private` | Last name and date of birth | Owner only, always |
 | `lifestyle` | Sleep, food, smoking, drinking, cleanliness, guests, languages | Owner; others through `discover()` |
 | `preferences` | Flat status, areas, budget, move-in date, who they are open to living with | Owner; others through `discover()`, except who they are open to |
-| `consents` | Which privacy text was agreed to, and when. Rows can't be changed or deleted from the browser. | Owner only |
+| `consents` | Which privacy text and terms were agreed to, and when. Rows can't be changed or deleted from the browser. | Owner only |
 | `localities` | Areas by city. `zone` groups areas that are close together. | Everyone signed in |
 
 - `profile_private` refuses anyone under 18, counted by the date in India.
@@ -60,6 +63,8 @@ The score is lifestyle 35, budget 25, location 20, food 15, study or work 5. The
 - Location: same area 1, same part of the city 0.7, otherwise 0.3.
 - Food: same 1, workable 0.5, clash 0.
 - Study or work: same 1, otherwise 0.5.
+
+Measured on a local copy with 10,000 made-up members who nearly all fit each other: the deck takes 0.27 seconds, 180 matches 0.013. Supabase's advisor warns that `closeness`, `food_fit` and `budget_fit` have no fixed `search_path`. That is intended: setting it made the deck almost three times slower, and they use only built-in functions.
 
 Supabase's advisor warns that signed-in people can call `discover`, `swipe`, `count_sample_swipes` and `restart_samples` with their owner's rights. That is intended: each one works only for the caller.
 

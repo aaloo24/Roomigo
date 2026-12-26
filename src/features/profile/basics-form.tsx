@@ -74,7 +74,11 @@ export function BasicsForm({ data, ...form }: SectionProps) {
               className="accent-brand mt-0.5 size-6 flex-none"
             />
             <span>
-              I am 18 or older, and I agree that {site.name} uses my answers to help me find a roommate, as described in{' '}
+              I am 18 or older, I agree to the{' '}
+              <Link to="/terms" target="_blank" className="font-bold underline">
+                terms of use
+              </Link>
+              , and I agree that {site.name} uses my answers to help me find a roommate, as described in{' '}
               <Link to="/privacy" target="_blank" className="font-bold underline">
                 how we use your information
               </Link>

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
 import { buttonStyles } from '../../components/button-styles'
+import { Contact } from '../../components/contact'
 import { Empty } from '../../components/empty'
 import { PageHeader } from '../../components/page-header'
 import { site } from '../../config/site'
@@ -19,9 +20,13 @@ export function Paused({ children }: { children: ReactNode }) {
       </PageHeader>
       <main className="flex flex-1 px-5 pb-16">
         <Empty
+          heading="h1"
           title="Your account is paused"
           text={`Someone at ${site.name} read a report about your account and paused it. Until that is lifted, nobody can see you or write to you, and you can’t see others.`}
         >
+          <p className="empty:hidden">
+            <Contact before="If you think this is wrong, write to" />
+          </p>
           <Link to="/settings" className={buttonStyles({ tone: 'plain' })}>
             Settings
           </Link>

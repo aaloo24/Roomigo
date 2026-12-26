@@ -67,3 +67,46 @@ test('an unknown address shows a way home', async ({ page }) => {
   await page.getByRole('link', { name: 'Go to the home page' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Perfect Roommate')
 })
+
+test('the landing page is readable without JavaScript', async ({ browser }) => {
+  const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage()
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Perfect Roommate')
+  await expect(page.locator('#faq')).toContainText('What do you do with my email?')
+})
+
+test('starts from the ready-made page without a mismatch, and nothing is blocked by the security headers', async ({
+  page,
+}) => {
+  const problems: string[] = []
+  page.on('pageerror', (error) => problems.push(error.message))
+  page.on('console', (message) => {
+    if (/Content Security Policy|hydrat/i.test(message.text())) problems.push(message.text())
+  })
+  const response = await page.goto('/')
+  expect(response!.headers()['content-security-policy']).toContain("default-src 'self'")
+  await expect(page.locator('.art.live')).toBeVisible({ timeout: 20_000 }) // the 3D scene runs
+  await page.goto('/signin')
+  await expect(page.getByRole('button', { name: 'Email me a code' })).toBeVisible()
+  expect(problems).toEqual([])
+})
+
+test('the terms and the privacy page open from the footer, with a title and a contact address', async ({ page }) => {
+  for (const name of ['Terms of use', 'How we use your information']) {
+    await page.goto('/')
+    await page.locator('footer').getByRole('link', { name }).click()
+    await expect(page.getByRole('heading', { level: 1, name })).toBeVisible()
+    await expect(page).toHaveTitle(`${name} | Roomigo`)
+    await expect(page.locator('main').getByRole('link', { name: 'hello@example.com' })).toBeVisible()
+  }
+})
+
+test('the app can be added to a home screen', async ({ page }) => {
+  await page.goto('/')
+  const address = await page.locator('link[rel=manifest]').getAttribute('href')
+  const manifest = (await (await page.request.get(address!)).json()) as { name: string; icons: { src: string }[] }
+  expect(manifest.name).toBe('Roomigo')
+  for (const { src } of manifest.icons) {
+    expect((await page.request.get(src)).headers()['content-type']).toBe('image/png')
+  }
+})

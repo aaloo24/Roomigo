@@ -1,9 +1,9 @@
-import { PageHeader } from '../../components/page-header'
+import { Contact } from '../../components/contact'
 import { site } from '../../config/site'
-import { showDate } from '../../lib/dates'
+import { LegalPage, type Part } from './legal-page'
 import { PRIVACY_VERSION } from './version'
 
-const parts: [string, string[]][] = [
+const parts: Part[] = [
   [
     'What we save',
     [
@@ -16,7 +16,7 @@ const parts: [string, string[]][] = [
       'Who you save, block or report, and what you write in a report. If you matched with the person you report, also the last 50 messages of your chat.',
       'Your college or work email, if you confirm one for the badge.',
       'Who you skip or send a key to, any note you write with a super key, and the filters you choose.',
-      'If you joined the waitlist: your email and city.',
+      'If you joined the waitlist: your email and city. For a day we also keep a scrambled form of your network address, to stop made-up signups.',
     ],
   ],
   [
@@ -50,7 +50,7 @@ const parts: [string, string[]][] = [
     'Changing or removing it',
     [
       'You can change every answer and remove your photo from your profile page at any time.',
-      'You can delete your whole account in Settings. Your profile, photo, matches, chats, saved people and waitlist entry go right away.',
+      'You can delete your whole account in Settings. That also takes back your agreement to this page. Your profile, photo, matches, chats, saved people and waitlist entry go right away.',
       'When you end a match, the chat closes for both of you at once. We delete it after 90 days, in case one of you reports the other.',
       'Reports are deleted after a year. Until then they stay even if one of the accounts is deleted, so that nobody can hide what they did.',
     ],
@@ -59,22 +59,8 @@ const parts: [string, string[]][] = [
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-dvh bg-[linear-gradient(140deg,#fff9f8,#fff3ee_45%,#fee6d9)]">
-      <PageHeader />
-      <main className="mx-auto max-w-[760px] px-5 pb-20">
-        <h1 className="text-[clamp(32px,6vw,48px)]">How we use your information</h1>
-        <p className="text-soft mt-2">Version of {showDate(PRIVACY_VERSION)}</p>
-        {parts.map(([title, lines]) => (
-          <section key={title} className="mt-9">
-            <h2 className="mb-3 text-2xl">{title}</h2>
-            <ul className="grid list-disc gap-2 pl-5 text-[17px]">
-              {lines.map((line) => (
-                <li key={line}>{line}</li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </main>
-    </div>
+    <LegalPage title="How we use your information" version={PRIVACY_VERSION} parts={parts}>
+      <Contact before="To ask what we hold about you, have it corrected or deleted, or complain, write to" />
+    </LegalPage>
   )
 }

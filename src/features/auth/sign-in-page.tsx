@@ -245,7 +245,11 @@ export default function SignInPage() {
           </motion.div>
         </AnimatePresence>
         <p className="text-soft text-[15px]">
-          {site.name} is for people aged 18 and over. Read{' '}
+          {site.name} is for people aged 18 and over. Read the{' '}
+          <Link to="/terms" className="underline">
+            terms of use
+          </Link>{' '}
+          and{' '}
           <Link to="/privacy" className="underline">
             how we use your information
           </Link>

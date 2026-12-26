@@ -3,6 +3,7 @@ import { Route, Routes } from 'react-router'
 import { Loading } from '../components/loading'
 import { LandingPage } from '../features/landing/landing-page'
 import { NotFound } from './not-found'
+import { usePageTitle } from './page-title'
 
 // Loaded on demand, so the landing page stays light.
 const AccountShell = lazy(() => import('./account-shell'))
@@ -18,14 +19,17 @@ const ReportsPage = lazy(() => import('../features/safety/reports-page'))
 const WelcomePage = lazy(() => import('../features/profile/welcome-page'))
 const ProfilePage = lazy(() => import('../features/profile/profile-page'))
 const EditPage = lazy(() => import('../features/profile/edit-page'))
+const TermsPage = lazy(() => import('../features/legal/terms-page'))
 const PrivacyPage = lazy(() => import('../features/legal/privacy-page'))
 
 export function AppRoutes() {
+  usePageTitle()
   return (
     <Suspense fallback={<Loading />}>
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
+        <Route path="/terms" element={<TermsPage />} />
         <Route element={<AccountShell />}>
           <Route path="/signin" element={<SignInPage />} />
           <Route path="/goodbye" element={<GoodbyePage />} />

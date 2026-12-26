@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { askForCode, newEmail, photoWithLocation, signIn } from './helpers'
+import { askForCode, join, newEmail, photoWithLocation, signIn, sql } from './helpers'
 
 const next = (page: Page) => page.getByRole('button', { name: 'Continue' }).click()
 const step = (page: Page, title: string) => expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
@@ -219,4 +219,25 @@ test('nothing sticks out sideways on any step', async ({ page }) => {
   await page.getByRole('link', { name: 'See my profile' }).click()
   await expect(page.getByRole('heading', { name: 'Hi, Asha' })).toBeVisible()
   await fits()
+})
+
+test('a member agrees again when the terms change', async ({ page }) => {
+  const email = await join(page)
+  const mine = `user_id = (select id from auth.users where email = '${email}')`
+  sql(`insert into public.consents (user_id, document, version)
+    select id, 'privacy', '2026-01-01' from auth.users where email = '${email}'`)
+  await page.goto('/matches')
+  await expect(page.getByRole('heading', { name: 'Our rules have changed' })).toBeVisible()
+  // Someone who doesn't agree can still reach the settings, where the account can be deleted.
+  await page.getByRole('link', { name: 'Settings' }).click()
+  await expect(page.getByRole('button', { name: 'Delete my account' })).toBeVisible()
+  await page.goto('/matches')
+  await page.getByRole('button', { name: 'I agree' }).click()
+  await expect(page.getByRole('heading', { name: 'Our rules have changed' })).toBeHidden()
+  expect(sql(`select count(distinct document) from public.consents where version <> '2026-01-01' and ${mine}`)).toBe(
+    '2',
+  )
+  await page.reload()
+  await expect(page.getByRole('link', { name: 'Discover' }).first()).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Our rules have changed' })).toBeHidden()
 })

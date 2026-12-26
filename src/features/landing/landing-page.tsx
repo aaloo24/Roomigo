@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { Contact } from '../../components/contact'
 import { Logo } from '../../components/logo'
 import { site } from '../../config/site'
 import { WaitlistSection } from '../waitlist/waitlist-section'
@@ -27,6 +28,11 @@ export function LandingPage() {
           <Link to="/privacy" className="underline">
             How we use your information
           </Link>
+          {' · '}
+          <Link to="/terms" className="underline">
+            Terms of use
+          </Link>
+          <Contact before=" · Write to" after="" />
         </p>
       </footer>
     </div>
