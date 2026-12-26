@@ -35,6 +35,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # The runner may hand Supabase's ports to its own outgoing connections, and then the database can't start.
+      - run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       - run: npx supabase start -x studio,imgproxy,logflare,vector,edge-runtime,postgres-meta
       - run: npm run test:db
       - run: npx playwright install --with-deps chromium
