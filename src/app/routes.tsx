@@ -8,6 +8,7 @@ import { NotFound } from './not-found'
 const AccountShell = lazy(() => import('./account-shell'))
 const SignInPage = lazy(() => import('../features/auth/sign-in-page'))
 const RequireSession = lazy(() => import('../features/auth/require-session'))
+const DiscoverPage = lazy(() => import('../features/discover/discover-page'))
 const WelcomePage = lazy(() => import('../features/profile/welcome-page'))
 const ProfilePage = lazy(() => import('../features/profile/profile-page'))
 const EditPage = lazy(() => import('../features/profile/edit-page'))
@@ -22,6 +23,7 @@ export function AppRoutes() {
         <Route element={<AccountShell />}>
           <Route path="/signin" element={<SignInPage />} />
           <Route element={<RequireSession />}>
+            <Route path="/discover" element={<DiscoverPage />} />
             <Route path="/welcome" element={<WelcomePage />} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/profile/edit/:section" element={<EditPage />} />

@@ -192,7 +192,7 @@ export default function SignInPage() {
   if (session.status === 'failed') return <LoadFailed onRetry={() => window.location.reload()} />
   if (session.status === 'in') {
     const from = (location.state as { from?: string } | null)?.from
-    return <Navigate to={from ?? '/profile'} replace />
+    return <Navigate to={from ?? '/discover'} replace />
   }
 
   const problem = googleProblem || session.problem

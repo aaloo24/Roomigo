@@ -23,7 +23,7 @@ export default function WelcomePage() {
   const { data, isError, refetch } = useMyProfile()
   const [finished, setFinished] = useState(false)
   if (data && finished) return <Finished data={data} />
-  if (data?.profile?.completed_at) return <Navigate to="/profile" replace />
+  if (data?.profile?.completed_at) return <Navigate to="/discover" replace />
   if (data) return <Steps data={data} onFinished={() => setFinished(true)} />
   return isError ? <LoadFailed onRetry={() => void refetch()} /> : <Loading />
 }
@@ -133,7 +133,7 @@ function Finished({ data }: { data: MyProfile }) {
       <div>
         <h1 className="text-[clamp(34px,8vw,56px)]">You’ve got your key!</h1>
         <p className="mx-auto mt-3 max-w-[26em] text-lg text-[#f3e4dc]">
-          Your profile is ready. Meeting roommates in {site.launchCity} comes next, and your card will be waiting.
+          Your profile is ready. People in {site.launchCity} who could be a good fit can now see your card.
         </p>
       </div>
       <motion.div
@@ -144,9 +144,14 @@ function Finished({ data }: { data: MyProfile }) {
       >
         <ProfileCard data={data} />
       </motion.div>
-      <Link to="/profile" className={buttonStyles()}>
-        See my profile <Icon name="right" />
-      </Link>
+      <div className="grid justify-items-center gap-3">
+        <Link to="/discover" className={buttonStyles()}>
+          Meet roommates <Icon name="right" />
+        </Link>
+        <Link to="/profile" className="rounded-xl px-4 py-2.5 font-bold underline">
+          See my profile
+        </Link>
+      </div>
     </main>
   )
 }

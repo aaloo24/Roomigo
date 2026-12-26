@@ -81,3 +81,9 @@ export const showBudget = (min: number, max: number) => {
   const rupees = (value: number) => `₹${value.toLocaleString('en-IN')}`
   return min === max ? rupees(min) : `${rupees(min)} to ${rupees(max)}`
 }
+
+/** Fits on a card: ₹15k-20k */
+export const shortBudget = (min: number, max: number) => {
+  const thousands = (value: number) => `${Math.round(value / 100) / 10}`
+  return min === max ? `₹${thousands(min)}k` : `₹${thousands(min)}k-${thousands(max)}k`
+}

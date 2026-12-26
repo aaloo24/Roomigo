@@ -65,6 +65,34 @@ const paths = {
       <circle cx="12" cy="9.5" r="2.4" />
     </>
   ),
+  star: (
+    <path
+      fill="currentColor"
+      strokeWidth="1.5"
+      d="m12 3.2 2.7 5.6 6.1.85-4.45 4.28 1.08 6.07L12 17.08 6.57 20l1.08-6.07L3.2 9.65l6.1-.85z"
+    />
+  ),
+  bolt: <path fill="currentColor" strokeWidth="1.2" d="M13.8 2.8 5.2 13.2h5.3l-1.3 8 8.7-10.7h-5.4z" />,
+  filter: (
+    <>
+      <path d="M3 6.5h7M15 6.5h6M3 12h11M19 12h2M3 17.5h4M12 17.5h9" />
+      <path d="M12.5 4.2v4.600M16.500 9.700v4.600M9.500 15.200v4.600" />
+    </>
+  ),
+  profile: (
+    <>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4.800 20c.6-4 3.500-6 7.200-6s6.600 2 7.200 6z" />
+    </>
+  ),
+  bed: <path d="M3 19v-8.500h18V19M3 16h18M5.500 10.500V6h13v4.500M8 10.500V8.500h3v2M13 10.500V8.500h3v2" />,
+  food: <path d="M7 3v7M4.500 3v5a2.500 2.500 0 0 0 5 0V3M7 10v11M17 21v-7M17 14c-3 0-3.500-11 0-11s3 11 0 11z" />,
+  bag: (
+    <>
+      <rect x="3.500" y="7.500" width="17" height="12" rx="2.500" />
+      <path d="M8.500 7.500V6A2 2 0 0 1 10.500 4h3a2 2 0 0 1 2 2v1.500M3.500 12.500h17M12 11.500v2" />
+    </>
+  ),
   bars: <path d="M5 6h14M5 12h9M5 18h12" strokeWidth="3" />,
 } satisfies Record<string, ReactNode>
 

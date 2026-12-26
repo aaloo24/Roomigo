@@ -1,10 +1,10 @@
 import { motion } from 'framer-motion'
 import type { ReactNode } from 'react'
 import { Link, Navigate } from 'react-router'
+import { AppHeader, TabBar } from '../../components/app-nav'
 import { Icon } from '../../components/icon'
 import { LoadFailed } from '../../components/load-failed'
 import { Loading } from '../../components/loading'
-import { PageHeader } from '../../components/page-header'
 import { site } from '../../config/site'
 import { ageOn, showDate, todayInIndia } from '../../lib/dates'
 import { rise } from '../../lib/motion'
@@ -86,16 +86,16 @@ export default function ProfilePage() {
 
   return (
     <div className="min-h-dvh bg-[linear-gradient(140deg,#fff9f8,#fff3ee_45%,#fee6d9)]">
-      <PageHeader>
+      <AppHeader>
         <SignOutButton />
-      </PageHeader>
-      <main className="mx-auto grid max-w-[1120px] gap-10 px-4 pt-3 pb-16 sm:px-5 lg:grid-cols-[360px_minmax(0,1fr)]">
+      </AppHeader>
+      <main className="mx-auto grid max-w-[1120px] gap-10 px-4 pt-3 pb-28 sm:px-5 md:pb-16 lg:grid-cols-[360px_minmax(0,1fr)]">
         <div className="grid content-start justify-items-center gap-7 lg:sticky lg:top-8 lg:self-start">
           <motion.div initial={{ y: 40, opacity: 0, rotate: -5 }} animate={{ y: 0, opacity: 1, rotate: 0 }}>
             <ProfileCard data={data} />
           </motion.div>
           <p className="text-soft max-w-[22em] text-center text-[15px]">
-            This is your card. Nobody else can see it yet: discovering roommates opens in the next version.
+            This is your card. Only signed-in people who could be a fit for you see it.
           </p>
         </div>
         <div className="grid min-w-0 content-start gap-4">
@@ -155,6 +155,7 @@ export default function ProfilePage() {
           </Link>
         </div>
       </main>
+      <TabBar />
     </div>
   )
 }

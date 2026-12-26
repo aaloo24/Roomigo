@@ -4,7 +4,16 @@ import { Outlet } from 'react-router'
 import { SessionProvider } from '../features/auth/session-provider'
 
 export default function AccountShell() {
-  const [client] = useState(() => new QueryClient({ defaultOptions: { queries: { staleTime: 60_000, retry: 1 } } }))
+  // "always": without internet, requests fail and the screen says so, instead of waiting silently.
+  const [client] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: { staleTime: 60_000, retry: 1, networkMode: 'always' },
+          mutations: { networkMode: 'always' },
+        },
+      }),
+  )
   return (
     <QueryClientProvider client={client}>
       <SessionProvider>

@@ -28,6 +28,54 @@ export type Database = {
         }
         Relationships: []
       }
+      filters: {
+        Row: {
+          age_max: number
+          age_min: number
+          flat: string | null
+          id: string
+          nearby_only: boolean
+          no_drinking: boolean
+          no_smoking: boolean
+          occupation: string | null
+          updated_at: string
+          veg_only: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          age_max?: number
+          age_min?: number
+          flat?: string | null
+          id: string
+          nearby_only?: boolean
+          no_drinking?: boolean
+          no_smoking?: boolean
+          occupation?: string | null
+          updated_at?: string
+          veg_only?: boolean
+        }
+        Update: {
+          age_max?: number
+          age_min?: number
+          flat?: string | null
+          id?: string
+          nearby_only?: boolean
+          no_drinking?: boolean
+          no_smoking?: boolean
+          occupation?: string | null
+          updated_at?: string
+          veg_only?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'filters_id_fkey'
+            columns: ['id']
+            isOneToOne: true
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       lifestyle: {
         Row: {
           cleanliness: string
@@ -172,6 +220,7 @@ export type Database = {
           first_name: string
           gender: string
           id: string
+          is_demo: boolean
           job_title: string | null
           occupation: string | null
           photo_path: string | null
@@ -187,6 +236,7 @@ export type Database = {
           first_name: string
           gender: string
           id: string
+          is_demo?: boolean
           job_title?: string | null
           occupation?: string | null
           photo_path?: string | null
@@ -201,12 +251,53 @@ export type Database = {
           first_name?: string
           gender?: string
           id?: string
+          is_demo?: boolean
           job_title?: string | null
           occupation?: string | null
           photo_path?: string | null
           updated_at?: string
         }
         Relationships: []
+      }
+      swipes: {
+        Row: {
+          action: string
+          created_at: string
+          note: string | null
+          swiper_id: string
+          target_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          created_at?: string
+          note?: string | null
+          swiper_id: string
+          target_id: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          note?: string | null
+          swiper_id?: string
+          target_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'swipes_swiper_id_fkey'
+            columns: ['swiper_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'swipes_target_id_fkey'
+            columns: ['target_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
       }
       waitlist: {
         Row: {
@@ -235,8 +326,59 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      complete_profile: { Args: Record<PropertyKey, never>; Returns: undefined }
-      join_waitlist: { Args: { p_city: string; p_email: string }; Returns: undefined }
+      complete_profile: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      count_sample_swipes: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      discover: {
+        Args: { p_limit?: number }
+        Returns: {
+          age: number
+          area_ids: number[]
+          bio: string
+          budget_max: number
+          budget_min: number
+          budget_score: number
+          cleanliness: string
+          college: string
+          company: string
+          drinking: string
+          first_name: string
+          flat_status: string
+          food: string
+          food_score: number
+          gender: string
+          guests: string
+          id: string
+          is_demo: boolean
+          job_title: string
+          languages: string[]
+          lifestyle_score: number
+          location_score: number
+          move_in: string
+          occupation: string
+          occupation_score: number
+          photo_path: string
+          score: number
+          sent_super: boolean
+          sleep: string
+          smoking: string
+          super_note: string
+        }[]
+      }
+      join_waitlist: {
+        Args: { p_city: string; p_email: string }
+        Returns: undefined
+      }
+      restart_samples: { Args: Record<PropertyKey, never>; Returns: undefined }
+      swipe: {
+        Args: { p_action: string; p_note?: string; p_target: string }
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never
@@ -260,7 +402,9 @@ export type Tables<
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])
     : never) = never,
-> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
   ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
       DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])[TableName] extends {
       Row: infer R
@@ -282,7 +426,9 @@ export type TablesInsert<
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
     : never) = never,
-> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
       Insert: infer I
     }
@@ -303,7 +449,9 @@ export type TablesUpdate<
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
     : never) = never,
-> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
       Update: infer U
     }
@@ -324,7 +472,9 @@ export type Enums<
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums']
     : never) = never,
-> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
   ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums'][EnumName]
   : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema['Enums']
     ? DefaultSchema['Enums'][DefaultSchemaEnumNameOrOptions]
@@ -338,7 +488,9 @@ export type CompositeTypes<
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes']
     : never) = never,
-> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
   ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes'][CompositeTypeName]
   : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema['CompositeTypes']
     ? DefaultSchema['CompositeTypes'][PublicCompositeTypeNameOrOptions]

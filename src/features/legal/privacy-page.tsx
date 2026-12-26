@@ -11,6 +11,7 @@ const parts: [string, string[]][] = [
       'Your answers: name, date of birth, gender, study or work, habits, languages, budget, areas, move-in date and who you are comfortable living with.',
       'Your photo and the words you write about yourself. We remove the hidden location details from the photo before saving it.',
       'The version of this page you agreed to, and when.',
+      'Who you skip or send a key to, any note you write with a super key, and the filters you choose.',
       'If you joined the waitlist: your email and city.',
     ],
   ],
@@ -25,9 +26,10 @@ const parts: [string, string[]][] = [
   [
     'What other people see',
     [
-      'Right now, nobody: discovering roommates hasn’t opened yet.',
-      'When it opens, signed-in members can see your first name, age, gender, photo, words about you, study or work, habits, languages, budget, areas and move-in date.',
+      'Only signed-in members who could be a fit: you are both open to living with each other’s gender, and you want to move at around the same time.',
+      'They see your first name, age, gender, photo, words about you, study or work, habits, languages, budget, areas, move-in date and whether you have a flat.',
       'They never see your last name, date of birth or email address.',
+      'Nobody is told that you skipped them or sent them a key. Only a super key shows the other person that it came from you, with your note.',
     ],
   ],
   [
