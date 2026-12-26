@@ -1,0 +1,68 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '../features/landing/landing.css';
+
+@theme {
+  --color-brand: #fe5c06;
+  --color-brand-deep: #c2410c; /* for small orange text */
+  --color-ink: #0f1220;
+  --color-soft: #4c4a55;
+  --color-peach: #fddccb;
+  --color-cream: #fff6f1;
+  --color-blush: #fee0d0;
+  --color-good: #c4f8c8;
+  --color-good-ink: #0e5a22;
+  --color-night: #1a1416;
+  --font-sans: 'Plus Jakarta Sans Variable', Inter, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-peach text-ink overflow-x-clip font-sans leading-normal font-medium;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply leading-[1.15] font-extrabold tracking-[-.025em];
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+@layer components {
+  .btn {
+    transition:
+      transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 0.5s;
+  }
+  @media (hover: hover) {
+    .btn:hover {
+      transform: translate3d(0, -2px, 0);
+    }
+  }
+  .btn:active {
+    transform: scale(0.955);
+    transition-duration: 0.12s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
