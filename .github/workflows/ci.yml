@@ -23,3 +23,19 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+
+  # Signs up in a browser against a real copy of Supabase, and checks that people can't reach each other's data.
+  journey:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx supabase start -x studio,imgproxy,logflare,vector,edge-runtime,realtime,postgres-meta
+      - run: npm run test:db
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:journey

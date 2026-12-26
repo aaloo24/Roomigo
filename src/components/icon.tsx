@@ -3,6 +3,32 @@ import type { ReactNode } from 'react'
 const paths = {
   home: <path d="M3.2 11.6 12 4l8.8 7.6M5.6 10v9.2h4.2v-4.8a2.2 2.2 0 0 1 4.4 0v4.8h4.2V10" strokeWidth="2.5" />,
   right: <path d="M4 12h16M14 6l6 6-6 6" />,
+  left: <path d="M20 12H4M10 6l-6 6 6 6" />,
+  mail: (
+    <>
+      <rect x="3.5" y="5.5" width="17" height="13" rx="3" />
+      <path d="m4.500 7.500 7.500 6 7.500-6" />
+    </>
+  ),
+  lock: (
+    <>
+      <rect x="5" y="10.5" width="14" height="9.5" rx="3" />
+      <path d="M8.500 10.500V8a3.500 3.500 0 0 1 7 0v2.5" />
+    </>
+  ),
+  camera: (
+    <>
+      <path d="M4 9.500A2.500 2.500 0 0 1 6.500 7H8l1.300-2h5.400L16 7h1.500A2.500 2.500 0 0 1 20 9.500v7a2.500 2.500 0 0 1-2.500 2.500h-11A2.500 2.500 0 0 1 4 16.500z" />
+      <circle cx="12" cy="12.8" r="3.2" />
+    </>
+  ),
+  pencil: <path d="m5 19 .8-3.800L15.600 5.400a2 2 0 0 1 2.900 2.900L8.800 18.200zM13.800 7.200l2.900 2.900" />,
+  calendar: (
+    <>
+      <rect x="4" y="5.5" width="16" height="14" rx="3" />
+      <path d="M4 10h16M8.500 3.500v4M15.500 3.500v4" />
+    </>
+  ),
   x: <path d="M6 6l12 12M18 6 6 18" strokeWidth="3" />,
   check: <path d="m6 12.5 4 4 8-9" strokeWidth="3.2" />,
   plus: <path d="M12 5v14M5 12h14" strokeWidth="2.4" />,

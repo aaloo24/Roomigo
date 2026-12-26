@@ -1,0 +1,68 @@
+import { PageHeader } from '../../components/page-header'
+import { site } from '../../config/site'
+import { showDate } from '../../lib/dates'
+import { PRIVACY_VERSION } from './version'
+
+const parts: [string, string[]][] = [
+  [
+    'What we save',
+    [
+      'Your email address, so you can sign in. If you sign in with Google, we also receive your name and the address of your Google picture. We don’t use either on your profile.',
+      'Your answers: name, date of birth, gender, study or work, habits, languages, budget, areas, move-in date and who you are comfortable living with.',
+      'Your photo and the words you write about yourself. We remove the hidden location details from the photo before saving it.',
+      'The version of this page you agreed to, and when.',
+      'If you joined the waitlist: your email and city.',
+    ],
+  ],
+  [
+    'Why we save it',
+    [
+      'To show you people who could be a good roommate for you, and to show you to them.',
+      `To make sure everyone on ${site.name} is 18 or older.`,
+      'We don’t sell your information, and we don’t use it for advertising.',
+    ],
+  ],
+  [
+    'What other people see',
+    [
+      'Right now, nobody: discovering roommates hasn’t opened yet.',
+      'When it opens, signed-in members can see your first name, age, gender, photo, words about you, study or work, habits, languages, budget, areas and move-in date.',
+      'They never see your last name, date of birth or email address.',
+    ],
+  ],
+  [
+    'Where it is kept',
+    [
+      'With Supabase, the company that runs our database, on servers in Mumbai. Your photo is stored privately there too.',
+    ],
+  ],
+  [
+    'Changing or removing it',
+    [
+      'You can change every answer and remove your photo from your profile page at any time.',
+      `Deleting your whole account is still being built. ${site.name} will not open to the public before it works.`,
+    ],
+  ],
+]
+
+export default function PrivacyPage() {
+  return (
+    <div className="min-h-dvh bg-[linear-gradient(140deg,#fff9f8,#fff3ee_45%,#fee6d9)]">
+      <PageHeader />
+      <main className="mx-auto max-w-[760px] px-5 pb-20">
+        <h1 className="text-[clamp(32px,6vw,48px)]">How we use your information</h1>
+        <p className="text-soft mt-2">Version of {showDate(PRIVACY_VERSION)}</p>
+        {parts.map(([title, lines]) => (
+          <section key={title} className="mt-9">
+            <h2 className="mb-3 text-2xl">{title}</h2>
+            <ul className="grid list-disc gap-2 pl-5 text-[17px]">
+              {lines.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </main>
+    </div>
+  )
+}

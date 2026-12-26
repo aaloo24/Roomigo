@@ -1,0 +1,27 @@
+// The local copy of Supabase used by the database and browser tests. The live project is set up in its dashboard.
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "roomigo",
+  "api": { "port": 54321, "schemas": ["public"], "max_rows": 1000 },
+  "db": { "port": 54322, "shadow_port": 54320, "major_version": 17, "seed": { "enabled": false } },
+  "local_smtp": { "enabled": true, "port": 54324 },
+  "storage": { "enabled": true, "file_size_limit": "2MiB" },
+  "auth": {
+    "enabled": true,
+    "site_url": "http://localhost:5173",
+    "additional_redirect_urls": ["http://localhost:5173/**", "http://localhost:5174/**"],
+    "enable_signup": true,
+    "rate_limit": { "email_sent": 1000, "sign_in_sign_ups": 1000, "token_verifications": 1000 },
+    "email": {
+      "enabled": true,
+      "enable_confirmations": true,
+      "max_frequency": "1s",
+      "otp_length": 6,
+      "otp_expiry": 3600,
+      "template": {
+        "magic_link": { "subject": "Your Roomigo sign-in code", "content_path": "./supabase/templates/sign-in.html" },
+        "confirmation": { "subject": "Your Roomigo sign-in code", "content_path": "./supabase/templates/sign-in.html" }
+      }
+    }
+  }
+}

@@ -23,8 +23,16 @@ To open it on a phone on the same Wi-Fi, use `npm run dev:phone` and open the Ne
 | `npm test` | Unit and form tests |
 | `npm run test:e2e` | The whole page in a browser, at desktop and phone size. Run `npx playwright install chromium` once first. |
 | `npm run build` | The production build |
+| `npm run test:db` | That people can't reach each other's data. Needs a local Supabase, see below. |
+| `npm run test:journey` | Signing up, the whole profile setup and editing, with real emails and photos on a local Supabase |
 
-GitHub runs all of these except the browser tests on every pull request.
+The last two need [Docker](https://www.docker.com/products/docker-desktop/). Run `npx supabase start` first and `npx supabase stop` afterwards. They never touch the live project.
+
+GitHub runs everything except `test:e2e` on every pull request.
+
+## Set up sign-in
+
+This is done once, in the dashboards. The steps are in [docs/SIGN-IN.md](docs/SIGN-IN.md).
 
 ## Change the name or the launch city
 

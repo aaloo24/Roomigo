@@ -5,7 +5,15 @@ test.beforeEach(async ({ page }) => {
   await page.route('https://*.supabase.co/**', (route) => route.abort())
 })
 
-test('a visitor goes from the hero to the waitlist and joins', async ({ page }) => {
+test('Get Started opens sign-in, and a closed page asks to sign in first', async ({ page }) => {
+  await page.goto('/')
+  await page.locator('.copy').getByRole('link', { name: 'Get Started' }).click()
+  await expect(page.getByRole('button', { name: 'Email me a code' })).toBeVisible()
+  await page.goto('/profile')
+  await expect(page).toHaveURL(/\/signin$/)
+})
+
+test('a visitor joins the waitlist', async ({ page }) => {
   const sent: unknown[] = []
   await page.route('https://*.supabase.co/rest/v1/rpc/join_waitlist', (route) => {
     if (route.request().method() === 'POST') sent.push(route.request().postDataJSON())
@@ -14,8 +22,7 @@ test('a visitor goes from the hero to the waitlist and joins', async ({ page }) 
       headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' },
     })
   })
-  await page.goto('/')
-  await page.locator('.copy').getByRole('link', { name: 'Get Started' }).click()
+  await page.goto('/#waitlist')
   await page.getByLabel('Email').fill('Asha@example.com')
   await page.getByRole('button', { name: 'Join the waitlist' }).click()
   await expect(page.getByText('You’re on the list!')).toBeVisible()

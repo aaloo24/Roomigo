@@ -1,9 +1,12 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import type { Database } from './database.types'
 
-let client: Promise<SupabaseClient> | undefined
+export type Supabase = SupabaseClient<Database>
+
+let client: Promise<Supabase> | undefined
 
 // Loaded on first use, so visitors who only read the landing page never download it.
-export function getSupabase(): Promise<SupabaseClient> {
+export function getSupabase(): Promise<Supabase> {
   const url = import.meta.env.VITE_SUPABASE_URL
   const key = import.meta.env.VITE_SUPABASE_ANON_KEY
   if (!url || !key) {
@@ -12,7 +15,7 @@ export function getSupabase(): Promise<SupabaseClient> {
     )
   }
   client ??= import('@supabase/supabase-js').then(
-    ({ createClient }) => createClient(url, key),
+    ({ createClient }) => createClient<Database>(url, key, { auth: { flowType: 'pkce' } }),
     (error: unknown) => {
       client = undefined // a failed download must not block the next try
       throw error

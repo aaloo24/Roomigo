@@ -1,0 +1,34 @@
+import { lazy, Suspense } from 'react'
+import { Route, Routes } from 'react-router'
+import { Loading } from '../components/loading'
+import { LandingPage } from '../features/landing/landing-page'
+import { NotFound } from './not-found'
+
+// Loaded on demand, so the landing page stays light.
+const AccountShell = lazy(() => import('./account-shell'))
+const SignInPage = lazy(() => import('../features/auth/sign-in-page'))
+const RequireSession = lazy(() => import('../features/auth/require-session'))
+const WelcomePage = lazy(() => import('../features/profile/welcome-page'))
+const ProfilePage = lazy(() => import('../features/profile/profile-page'))
+const EditPage = lazy(() => import('../features/profile/edit-page'))
+const PrivacyPage = lazy(() => import('../features/legal/privacy-page'))
+
+export function AppRoutes() {
+  return (
+    <Suspense fallback={<Loading />}>
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
+        <Route element={<AccountShell />}>
+          <Route path="/signin" element={<SignInPage />} />
+          <Route element={<RequireSession />}>
+            <Route path="/welcome" element={<WelcomePage />} />
+            <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/profile/edit/:section" element={<EditPage />} />
+          </Route>
+        </Route>
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </Suspense>
+  )
+}

@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion'
+import { Link } from 'react-router'
 import { buttonStyles } from '../../components/button-styles'
 import { Icon } from '../../components/icon'
 import { Logo } from '../../components/logo'
@@ -28,9 +29,9 @@ export function Nav() {
           </a>
         ))}
       </nav>
-      <a href="#waitlist" className={buttonStyles({ size: 'nav' })}>
+      <Link to="/signin" className={buttonStyles({ size: 'nav' })}>
         Get Started <Icon name="right" />
-      </a>
+      </Link>
     </header>
   )
 }
@@ -55,9 +56,9 @@ export function Hero() {
         </h1>
         <motion.p {...rise(0.3)}>{site.description}</motion.p>
         <motion.div {...rise(0.39)} className="flex w-full flex-wrap gap-3 md:gap-5">
-          <a href="#waitlist" className={buttonStyles({ size: 'hero' })}>
+          <Link to="/signin" className={buttonStyles({ size: 'hero' })}>
             Get Started <Icon name="right" />
-          </a>
+          </Link>
           <a href="#explore" className={buttonStyles({ size: 'hero', tone: 'plain' })}>
             Explore Matches
           </a>

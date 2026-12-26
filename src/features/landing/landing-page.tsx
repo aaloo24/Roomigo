@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { Logo } from '../../components/logo'
 import { site } from '../../config/site'
 import { WaitlistSection } from '../waitlist/waitlist-section'
@@ -22,7 +23,10 @@ export function LandingPage() {
       <footer className="flex flex-wrap items-center justify-between gap-4 px-5 pt-10 pb-6 md:px-[6%]">
         <Logo />
         <p className="text-soft text-[15px]">
-          {site.tagline}. Opening first in {site.launchCity}.
+          {site.tagline}. Opening first in {site.launchCity}.{' '}
+          <Link to="/privacy" className="underline">
+            How we use your information
+          </Link>
         </p>
       </footer>
     </div>
