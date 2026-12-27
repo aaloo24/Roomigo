@@ -1,0 +1,19 @@
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+.vercel/
+supabase/.branches/
+supabase/.temp/
+.env
+.env.*
+!.env.example
+*.pem
+*.log
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+
+# Pictures cut from the design image. We don't have clear rights to them, so they stay on the computer only.
+src/assets/local-art/
