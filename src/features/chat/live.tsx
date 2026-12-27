@@ -7,6 +7,7 @@ import { useMyProfile } from '../profile/queries'
 import { markActive } from './api'
 import { useIsLive } from './live-state'
 import { retryAll } from './outbox'
+import { ONE_ROOM_KEY, ROOMS_KEY } from '../rooms/queries'
 import { refresh, sender } from './queries'
 
 /** Listens for new matches and messages on every signed-in screen, and shows matches that this person is online. */
@@ -37,13 +38,19 @@ export function Live() {
   useEffect(() => {
     const closeNews = openChannel('user', userId, (channel) =>
       channel
-        .on('broadcast', { event: 'news' }, ({ payload }) => void refresh(queryClient, payload.match as string))
+        .on('broadcast', { event: 'news' }, ({ payload }) => {
+          void refresh(queryClient, payload.match as string)
+          // A new match can be the answer to a question about a room, and a closed chat can hide one.
+          void queryClient.invalidateQueries({ queryKey: ONE_ROOM_KEY })
+        })
+        .on('broadcast', { event: 'rooms' }, () => void queryClient.invalidateQueries({ queryKey: ROOMS_KEY }))
         .subscribe((status) => {
           const isLive = status === 'SUBSCRIBED'
           useIsLive.setState({ isLive })
           // Also after the connection was away: load what was missed, and send what was waiting.
           if (isLive) {
             void refresh(queryClient)
+            void queryClient.invalidateQueries({ queryKey: ROOMS_KEY })
             retryAll(sender(queryClient))
           }
         }),

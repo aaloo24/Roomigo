@@ -62,7 +62,14 @@ export async function loadIsAdmin() {
 type Row = Database['public']['Functions']['list_reports']['Returns'][number]
 type MaybeEmpty = 'reported_id' | 'photo_path' | 'details' | 'outcome'
 export type Report = Omit<Row, MaybeEmpty | 'evidence'> & { [K in MaybeEmpty]: Row[K] | null } & {
-  evidence: { bio: string | null; note: string | null; messages: { by_reporter: boolean; body: string; at: string }[] }
+  evidence: {
+    bio: string | null
+    note: string | null
+    messages: { by_reporter: boolean; body: string; at: string }[]
+    // Missing in reports from before rooms existed.
+    rooms?: { title: string; description: string | null; rent: number; deposit: number | null }[]
+    room_notes?: string[]
+  }
 }
 
 export async function loadReports(): Promise<Report[]> {

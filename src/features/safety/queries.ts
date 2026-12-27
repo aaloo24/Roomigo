@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { endMatch } from '../matches/api'
 import { MATCHES_KEY } from '../matches/queries'
+import { ROOMS_KEY } from '../rooms/queries'
 import { SAVED_KEY } from '../saved/queries'
 import {
   blockPerson,
@@ -26,7 +27,8 @@ export const useReports = () => useQuery({ queryKey: REPORTS_KEY, queryFn: loadR
 function useRefreshPeople() {
   const queryClient = useQueryClient()
   return () => {
-    for (const queryKey of [BLOCKED_KEY, MATCHES_KEY, SAVED_KEY]) void queryClient.invalidateQueries({ queryKey })
+    for (const queryKey of [BLOCKED_KEY, MATCHES_KEY, SAVED_KEY, ROOMS_KEY])
+      void queryClient.invalidateQueries({ queryKey })
   }
 }
 

@@ -71,7 +71,7 @@ export const lifestyleSchema = z.object({
     .max(MAX_LANGUAGES, `Choose up to ${MAX_LANGUAGES}`),
 })
 
-const rupees = z
+export const rupees = z
   .string()
   .transform((value) => value.replace(/[₹,\s]/g, ''))
   .pipe(z.string().regex(/^\d{1,7}$/, 'Enter an amount in rupees, like 12000'))

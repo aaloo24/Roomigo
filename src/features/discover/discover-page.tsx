@@ -13,14 +13,16 @@ import { Sheet } from '../../components/sheet'
 import { site } from '../../config/site'
 import { bouncy } from '../../lib/motion'
 import type { Area } from '../profile/api'
+import { FoundState } from '../matches/found-state'
 import { MatchMoment } from '../matches/match-moment'
 import { loadMatchScene } from '../matches/load-match-scene'
-import { MATCHES_KEY, useFound, useSetFound } from '../matches/queries'
+import { MATCHES_KEY, useFound } from '../matches/queries'
 import { useAreas, useMyProfile } from '../profile/queries'
 import { BLOCKED_KEY } from '../safety/queries'
 import { SafetyActions } from '../safety/safety-actions'
 import { BATCH, countFilters, noFilters, restartSamples, sendSwipe, type Action, type Person } from './api'
 import { Deck } from './deck'
+import { DiscoverTabs } from './discover-tabs'
 import type { Mine } from './explain'
 import { FiltersSheet } from './filters-sheet'
 import { PersonDetails } from './person-details'
@@ -165,16 +167,17 @@ function Discover({ me, mine, areas }: { me: Me; mine: Mine; areas: Area[] }) {
           )}
         </button>
       </AppHeader>
+      <DiscoverTabs />
       <main
         className={`mx-auto grid w-full max-w-[1120px] flex-1 gap-8 px-4 pb-[84px] sm:px-5 md:pb-8 ${top && !hasFound ? 'lg:grid-cols-[minmax(0,1fr)_400px]' : ''}`}
       >
         <h1 className="sr-only">Discover roommates in {site.launchCity}</h1>
         <section
           aria-label="People"
-          className="flex min-w-0 flex-col lg:sticky lg:top-3 lg:h-[max(520px,calc(100dvh-108px))] lg:max-h-[720px]"
+          className="flex min-w-0 flex-col lg:sticky lg:top-3 lg:h-[max(520px,calc(100dvh-168px))] lg:max-h-[720px]"
         >
           {hasFound ? (
-            <Found />
+            <FoundState />
           ) : top ? (
             <>
               <div className="relative min-h-[380px] flex-1 lg:max-h-[570px]">
@@ -323,30 +326,6 @@ function DeckLoading() {
         <span className="mx-3 h-8 w-56 rounded-xl bg-[#f7efec]" />
       </div>
     </div>
-  )
-}
-
-function Found() {
-  const setFound = useSetFound()
-  return (
-    <Empty
-      title="You found your roommate"
-      text="Congratulations! You’re hidden from discovery, and your chats stay open. Plans changed? You can start again at any time."
-    >
-      <button
-        type="button"
-        disabled={setFound.isPending}
-        onClick={() => setFound.mutate('again')}
-        className={buttonStyles()}
-      >
-        Look again
-      </button>
-      {setFound.isError && (
-        <p role="alert" className="font-semibold text-[#b91c1c]">
-          That didn’t work. Check your internet connection and try again.
-        </p>
-      )}
-    </Empty>
   )
 }
 

@@ -49,8 +49,16 @@ function Ring({ score }: { score: number }) {
   )
 }
 
+type Props = {
+  person: Details
+  mine: Mine
+  areas: Area[]
+  /** Beside a room, which has its own rent, area and date. */
+  withoutSearch?: boolean
+}
+
 /** Why the score is what it is, and everything else the person shares. */
-export function PersonDetails({ person, mine, areas }: { person: Details; mine: Mine; areas: Area[] }) {
+export function PersonDetails({ person, mine, areas, withoutSearch }: Props) {
   const { good, talk } = explain(person, mine, areas)
   const factors: [IconName, string, number][] = [
     ['bed', 'Lifestyle', person.lifestyle_score],
@@ -121,14 +129,16 @@ export function PersonDetails({ person, mine, areas }: { person: Details; mine: 
           </div>
         )}
       </div>
-      <dl className="grid grid-cols-2 gap-x-5 gap-y-3">
-        {facts.map(([name, value]) => (
-          <div key={name}>
-            <dt className="text-soft text-[14.5px]">{name}</dt>
-            <dd className="font-bold break-words">{value}</dd>
-          </div>
-        ))}
-      </dl>
+      {!withoutSearch && (
+        <dl className="grid grid-cols-2 gap-x-5 gap-y-3">
+          {facts.map(([name, value]) => (
+            <div key={name}>
+              <dt className="text-soft text-[14.5px]">{name}</dt>
+              <dd className="font-bold break-words">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
       <ul aria-label="Habits and languages" className="flex flex-wrap gap-2">
         {[...habitNames.map((name) => label(habitChip[name], person[name])), ...person.languages].map((item) => (
           <li key={item} className="rounded-[13px] bg-[#f7efec] px-3 py-1.5 text-[14.5px] font-semibold">

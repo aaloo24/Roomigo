@@ -6,6 +6,7 @@ const titles: Record<string, string> = {
   signin: 'Sign in',
   goodbye: 'Goodbye',
   discover: 'Discover',
+  rooms: 'Rooms',
   matches: 'Matches',
   chat: 'Chat',
   saved: 'Saved',

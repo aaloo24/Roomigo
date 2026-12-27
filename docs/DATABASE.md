@@ -116,9 +116,24 @@ The email check uses Supabase Auth to send the code, so one email service covers
 
 A blocked person whose app is already listening can still see whether the other is online until their live connection renews. The app itself stops listening at once.
 
+## Rooms
+
+| Part | What it does |
+| --- | --- |
+| `room_listings` | A room on offer (`have`), someone who needs one (`need`), or people looking for a flat together (`together`) |
+| `room_images`, `room_amenities` | What belongs to a listing |
+| `saved_rooms` | Who saved which room. `my_saved_rooms()` shows only those the owner may still see. |
+| `room_requests` | Who asked about which room, with the note and the answer |
+| `find_rooms()`, `room()` | The feed and one room. Both leave out blocked, paused and hidden people, and anyone the gender choices rule out in either direction. |
+| `post_room()`, `set_room_open()`, `my_rooms()` | Post, change, hide and list your own |
+| `ask_about_room()`, `my_room_requests()`, `answer_room_request()` | Asking is a key to the owner, and a yes is a key back, so it makes a match. The person who asked is never told about a no. |
+| `room-photos` | Private storage for photos. A photo can be read only by people who can see its room. |
+
+The limits (3 rooms, 6 photos, 20 requests a day, 45 days until a listing hides) are in `private.scoring`.
+
 ## Sample people
 
-`supabase/demo/add.sql` adds made-up people (`profiles.is_demo`), and `remove.sql` takes them out. Only accounts in `private.testers` ever see them. They have no password or real address, so nobody can sign in as them. `keys.sql` makes some of them send every tester a key, so that a key back is a match. They answer messages through `sample_reply()`, which works only for sample people.
+`supabase/demo/add.sql` adds made-up people (`profiles.is_demo`), and `remove.sql` takes them out. Only accounts in `private.testers` ever see them. They have no password or real address, so nobody can sign in as them. `keys.sql` makes some of them send every tester a key, so that a key back is a match. `rooms.sql` gives some of them rooms, and two of them ask about any room a tester posts. They answer messages through `sample_reply()`, which works only for sample people.
 
 ## Founder dashboard
 

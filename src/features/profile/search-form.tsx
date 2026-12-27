@@ -1,41 +1,20 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch } from 'react-hook-form'
 import type { z } from 'zod'
-import { buttonStyles } from '../../components/button-styles'
 import { Choice, ChoiceGroup, TextField } from '../../components/form'
 import { site } from '../../config/site'
 import { addYears, todayInIndia } from '../../lib/dates'
 import { useUser } from '../auth/session'
 import { saveSearch, type Area } from './api'
-import { flatStatuses, MAX_AREAS, openTo } from './options'
-import { useAreas } from './queries'
+import { AreaPicker, WithAreas } from './area-picker'
+import { flatStatuses, openTo } from './options'
 import { searchSchema, type Search } from './schemas'
 import { SectionForm, type SectionProps } from './section-form'
 
 type Input = z.input<typeof searchSchema>
 
 export function SearchForm(props: SectionProps) {
-  const areas = useAreas()
-  // The form needs the areas first: ticks can't be restored on boxes that aren't there yet.
-  if (areas.data) return <LoadedSearchForm {...props} areas={areas.data} />
-  if (areas.isError) {
-    return (
-      <div role="alert" className="grid justify-items-start gap-4">
-        <p>We couldn’t load the list of areas. Check your internet connection.</p>
-        <button type="button" onClick={() => void areas.refetch()} className={buttonStyles()}>
-          Try again
-        </button>
-      </div>
-    )
-  }
-  return (
-    <div role="status" className="grid gap-4">
-      <span className="sr-only">Loading areas</span>
-      {[1, 2, 3].map((n) => (
-        <span key={n} className="bg-cream h-24 rounded-2xl motion-safe:animate-pulse" />
-      ))}
-    </div>
-  )
+  return <WithAreas>{(areas) => <LoadedSearchForm {...props} areas={areas} />}</WithAreas>
 }
 
 function LoadedSearchForm({ data: { preferences: saved }, areas, ...form }: SectionProps & { areas: Area[] }) {
@@ -61,7 +40,6 @@ function LoadedSearchForm({ data: { preferences: saved }, areas, ...form }: Sect
   } = methods
   const [flatStatus, chosen = []] = useWatch({ control, name: ['flatStatus', 'areas'] })
   const hasFlat = flatStatus === 'have'
-  const zones = [...new Set(areas.map((area) => area.zone))]
 
   return (
     <SectionForm form={methods} save={(values) => saveSearch(userId, values)} {...form}>
@@ -71,61 +49,15 @@ function LoadedSearchForm({ data: { preferences: saved }, areas, ...form }: Sect
         ))}
       </ChoiceGroup>
 
-      <fieldset
-        className="min-w-0"
-        aria-describedby={`areas-hint${errors.areas || errors.flatArea ? ' areas-error' : ''}`}
-      >
-        <legend className="mb-1.5 font-bold">
-          {hasFlat ? 'Where is your flat?' : `Where in ${site.launchCity} do you want to live?`}
-        </legend>
-        <p id="areas-hint" className="text-soft mb-3 text-[15px]">
-          {hasFlat
-            ? 'Only the area. Never share the full address on your profile.'
-            : `Choose up to ${MAX_AREAS}. You have chosen ${chosen.length}.`}
-        </p>
-        <div className="grid gap-2">
-          {zones.map((zone) => {
-            const inZone = areas.filter((area) => area.zone === zone)
-            const count = inZone.filter((area) => !hasFlat && chosen.includes(String(area.id))).length
-            const wasChosen = inZone.some((area) => savedAreas.includes(String(area.id)))
-            return (
-              <details key={zone} open={wasChosen || undefined} className="group rounded-2xl bg-[#fbf3ee] px-4">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-3.5 font-bold [&::-webkit-details-marker]:hidden">
-                  {zone}
-                  <span className="text-brand-deep text-[15px]">
-                    {count > 0 && `${count} chosen `}
-                    <span aria-hidden="true" className="inline-block transition-transform group-open:rotate-45">
-                      +
-                    </span>
-                  </span>
-                </summary>
-                <div className="flex flex-wrap gap-2 pb-4">
-                  {inZone.map((area) => {
-                    const id = String(area.id)
-                    return hasFlat ? (
-                      <Choice key={`flat-${id}`} value={id} label={area.name} {...register('flatArea')} />
-                    ) : (
-                      <Choice
-                        key={id}
-                        type="checkbox"
-                        value={id}
-                        label={area.name}
-                        {...register('areas')}
-                        disabled={chosen.length >= MAX_AREAS && !chosen.includes(id)}
-                      />
-                    )
-                  })}
-                </div>
-              </details>
-            )
-          })}
-        </div>
-        {(errors.areas ?? errors.flatArea) && (
-          <p id="areas-error" className="mt-2 text-[15px] font-semibold text-[#b91c1c]">
-            {(errors.areas ?? errors.flatArea)?.message}
-          </p>
-        )}
-      </fieldset>
+      <AreaPicker
+        areas={areas}
+        single={hasFlat ? register('flatArea') : undefined}
+        many={register('areas')}
+        chosen={chosen}
+        saved={savedAreas}
+        legend={hasFlat ? 'Where is your flat?' : `Where in ${site.launchCity} do you want to live?`}
+        error={(errors.areas ?? errors.flatArea)?.message}
+      />
 
       <fieldset className="min-w-0">
         <legend className="mb-1.5 font-bold">
