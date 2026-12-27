@@ -3,13 +3,14 @@ import { Link } from 'react-router'
 import { Icon } from '../../components/icon'
 import { bouncy } from '../../lib/motion'
 import type { Area } from '../profile/api'
+import type { Place } from '../map/places'
 import { Avatar } from '../profile/person-photo'
 import { VerifiedMark } from '../profile/verified'
 import type { Room } from './api'
 import { kinds } from './options'
 import { RoomCover } from './room-photo'
 import { useSetRoomSaved } from './queries'
-import { areaNames, rupees, sharing, when } from './words'
+import { areaNames, distanceLine, rupees, sharing, when } from './words'
 
 export function SaveRoomButton({ room, onMessage }: { room: Room; onMessage: (message: string) => void }) {
   const save = useSetRoomSaved(onMessage)
@@ -44,9 +45,10 @@ export function Rent({ room }: { room: Room }) {
   )
 }
 
-type Props = { room: Room; areas: Area[]; index: number; onMessage: (message: string) => void }
+type Props = { room: Room; areas: Area[]; place?: Place; index: number; onMessage: (message: string) => void }
 
-export function RoomCard({ room, areas, index, onMessage }: Props) {
+export function RoomCard({ room, areas, place, index, onMessage }: Props) {
+  const distance = distanceLine(room, place)
   const shared = sharing(room)
   return (
     <motion.li
@@ -76,7 +78,10 @@ export function RoomCard({ room, areas, index, onMessage }: Props) {
           <h2 className="line-clamp-2 text-lg break-words">{room.title}</h2>
           <span className="text-soft flex items-start gap-1.5 text-[15px]">
             <Icon name="pin" className="mt-0.5 size-[18px]" />
-            <span className="line-clamp-1">{areaNames(room, areas)}</span>
+            <span className="min-w-0">
+              <span className="line-clamp-1">{areaNames(room, areas)}</span>
+              {distance && <span className="text-ink line-clamp-1 font-semibold">{distance}</span>}
+            </span>
           </span>
           <span className="text-soft flex items-start gap-1.5 text-[15px]">
             <Icon name="calendar" className="mt-0.5 size-[18px]" />
@@ -114,11 +119,13 @@ export function RoomCard({ room, areas, index, onMessage }: Props) {
   )
 }
 
-export function RoomGrid({ rooms, areas, onMessage }: { rooms: Room[] } & Pick<Props, 'areas' | 'onMessage'>) {
+type GridProps = { rooms: Room[] } & Pick<Props, 'areas' | 'place' | 'onMessage'>
+
+export function RoomGrid({ rooms, areas, place, onMessage }: GridProps) {
   return (
     <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
       {rooms.map((room, index) => (
-        <RoomCard key={room.id} room={room} areas={areas} index={index} onMessage={onMessage} />
+        <RoomCard key={room.id} room={room} areas={areas} place={place} index={index} onMessage={onMessage} />
       ))}
     </ul>
   )

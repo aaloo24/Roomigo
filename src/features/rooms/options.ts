@@ -28,7 +28,7 @@ export const amenities = {
 } as const
 export type Amenity = keyof typeof amenities
 
-export const sorts = { best: 'Best match', new: 'Newest', cheap: 'Lowest rent' } as const
+export const sorts = { best: 'Best match', near: 'Closest', new: 'Newest', cheap: 'Lowest rent' } as const
 
 export const MAX_PHOTOS = 6
 export const MAX_ROOMS = 3 // private.scoring.rooms_a_person decides

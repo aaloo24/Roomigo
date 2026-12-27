@@ -14,6 +14,7 @@ import {
   loadSavedRooms,
   roomPhotoAddress,
   ROOMS_A_PAGE,
+  ROOMS_ON_MAP,
   setRoomOpen,
   setRoomSaved,
   type Room,
@@ -33,6 +34,10 @@ export const useRooms = (filters: RoomFilters) =>
     initialPageParam: 0,
     getNextPageParam: (last, pages) => (last.length < ROOMS_A_PAGE ? undefined : pages.length * ROOMS_A_PAGE),
   })
+
+/** Everything the map shows at once: the first 200 in the chosen order. */
+export const useRoomsOnMap = (filters: RoomFilters) =>
+  useQuery({ queryKey: [...ROOMS_KEY, 'map', filters], queryFn: () => findRooms(filters, 0, ROOMS_ON_MAP) })
 
 export const useRoom = (id: string) => useQuery({ queryKey: [...ONE_ROOM_KEY, id], queryFn: () => loadRoom(id) })
 export const useMyRooms = () => useQuery({ queryKey: [...ROOMS_KEY, 'mine'], queryFn: loadMyRooms, staleTime: 5_000 })

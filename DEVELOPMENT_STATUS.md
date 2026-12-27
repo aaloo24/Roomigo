@@ -77,7 +77,18 @@ Not done on purpose: alerts by email (needs the email service), and feature flag
 - A listing hides itself after 45 days unless its owner says it is still current. Block, report, pause and account deletion cover rooms too.
 - Sample rooms for testers. See `supabase/demo/rooms.sql`.
 
-Stage 2 continues in three more steps: map and compatibility, chat and notifications, then trust.
+## Stage 2, step 2: map and compatibility (ready for testing)
+
+- Rooms on a map, with rents as labels, beside the list. A room page shows the nearest metro stations, colleges, offices and areas.
+- Choose a college, office or metro station once, and every room shows how far it is and can be sorted by distance.
+- Owners can add a pin to their room. It is rounded to about 300 metres and shown as a circle, never as an exact address.
+- A roommate quiz of nine questions. It changes a score only when both people have taken it.
+- The compatibility view has seven parts, what fits, what is worth talking about, and both people's quiz answers side by side.
+- Sample answers and pins for testers. See `supabase/demo/map-and-quiz.sql`.
+
+Known limits: distances are in a straight line, not travel time. Places cover Delhi NCR only, and the list is not complete.
+
+Stage 2 continues in two more steps: chat and notifications, then trust.
 
 ## Before the public launch
 
@@ -85,4 +96,4 @@ Everything left is in [docs/LAUNCH.md](docs/LAUNCH.md). Most of it needs an acco
 
 ## Next
 
-Stage 2, step 2 (map and compatibility) starts when the owner has tested step 1 and asks for it.
+Stage 2, step 3 (chat and notifications) starts when the owner has tested step 2 and asks for it.

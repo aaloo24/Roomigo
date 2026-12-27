@@ -18,7 +18,7 @@ export async function loadMatchedPerson(matchId: string): Promise<Details | null
   const supabase = await getSupabase()
   const { data, error } = await supabase.rpc('matched_person', { p_match: matchId }).maybeSingle()
   if (error) throw error
-  return data
+  return data as Details | null
 }
 
 /** When they said they found a roommate, or null while they are looking. */

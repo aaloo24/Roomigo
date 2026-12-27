@@ -15,6 +15,7 @@ const titles: Record<string, string> = {
   admin: 'Founder dashboard',
   welcome: 'Create your profile',
   profile: 'Your profile',
+  quiz: 'Roommate quiz',
   privacy: 'How we use your information',
   terms: 'Terms of use',
 }

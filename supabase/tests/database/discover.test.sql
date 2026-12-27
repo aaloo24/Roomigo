@@ -63,11 +63,11 @@ select pg_temp.sign_in(1);
 select results_eq($$ select first_name from public.discover() order by 1 $$, array['HasFlat', 'JustInTime', 'Mixed', 'Opposite', 'Twin'],
   'shows only people who fit in both directions, are finished and move in around the same time');
 select is((select score from public.discover() where first_name = 'Twin'), 100, 'the same answers score 100');
--- 35 × 0.9 + 25 × 0.6 + 20 × 0.7 + 15 × 0.5 + 5 × 0.5 = 70.5
+-- 21 × 0.8333 + 7 + 7 + 25 × 0.6 + 20 × 0.7 + 15 × 0.5 + 5 × 0.5 = 70.5
 select is((select score from public.discover() where first_name = 'Mixed'), 71, 'a mixed pair gives the expected score');
 select results_eq($$ select lifestyle_score, budget_score, location_score, food_score, occupation_score from public.discover() where first_name = 'Mixed' $$,
-  $$ values (90, 60, 70, 50, 50) $$, 'and the expected parts');
--- 35 × 0.8 + 0 + 20 × 0.3 + 0 + 5 × 0.5 = 36.5
+  $$ values (83, 60, 70, 50, 50) $$, 'and the expected parts');
+-- 21 × 0.6667 + 7 + 7 + 0 + 20 × 0.3 + 0 + 5 × 0.5 = 36.5
 select is((select score from public.discover() where first_name = 'Opposite'), 37, 'a poor pair scores low');
 select is((select first_name from public.discover() order by score limit 1), 'Opposite', 'the lowest score is the poor pair');
 select ok((select bool_and(score <= before) from (select score, lag(score, 1, 100) over () as before from public.discover()) s), 'best match first');

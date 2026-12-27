@@ -2,20 +2,22 @@ import { motion } from 'framer-motion'
 import { Icon } from '../../components/icon'
 import { bouncy } from '../../lib/motion'
 
+type Props = { step: number; total: number; label: string; unit?: string; name?: string }
+
 /** A key that slides towards a door as the steps get done. */
-export function KeyProgress({ step, total, label }: { step: number; total: number; label: string }) {
+export function KeyProgress({ step, total, label, unit = 'Step', name = 'Profile setup' }: Props) {
   const position = `${((step - 1) / total) * 100}%`
   return (
     <div>
       <p className="mb-3 flex justify-between text-[15px] font-bold">
         <span>
-          Step {step} of {total}
+          {unit} {step} of {total}
         </span>
         <span className="text-soft">{label}</span>
       </p>
       <div
         role="progressbar"
-        aria-label="Profile setup"
+        aria-label={name}
         aria-valuemin={1}
         aria-valuemax={total}
         aria-valuenow={step}

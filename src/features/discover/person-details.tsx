@@ -1,11 +1,14 @@
 import { motion } from 'framer-motion'
 import { useId } from 'react'
+import { Link } from 'react-router'
 import { Icon, type IconName } from '../../components/icon'
 import { showDate, todayInIndia } from '../../lib/dates'
 import { soft } from '../../lib/motion'
 import type { Area } from '../profile/api'
 import { habitChip, habitNames, label, showBudget } from '../profile/options'
 import type { Details } from './api'
+import { useQuiz } from '../quiz/queries'
+import { chipsOf } from '../quiz/questions'
 import { VerifiedLine } from '../profile/verified'
 import { explain, type Mine } from './explain'
 
@@ -59,12 +62,15 @@ type Props = {
 
 /** Why the score is what it is, and everything else the person shares. */
 export function PersonDetails({ person, mine, areas, withoutSearch }: Props) {
-  const { good, talk } = explain(person, mine, areas)
+  const quiz = useQuiz().data
+  const { good, talk } = explain(person, mine, areas, quiz)
   const factors: [IconName, string, number][] = [
     ['bed', 'Lifestyle', person.lifestyle_score],
+    ['clock', 'Daily rhythm', person.schedule_score],
+    ['sparkle', 'Cleanliness', person.cleanliness_score],
+    ['food', 'Food', person.food_score],
     ['wallet', 'Budget', person.budget_score],
     ['pin', 'Location', person.location_score],
-    ['food', 'Food', person.food_score],
     ['bag', 'Study or work', person.occupation_score],
   ]
   const facts: [string, string][] = [
@@ -101,6 +107,23 @@ export function PersonDetails({ person, mine, areas, withoutSearch }: Props) {
           </li>
         ))}
       </ul>
+      {quiz === null && (
+        <div className="bg-cream grid justify-items-start gap-3 rounded-[22px] p-5">
+          <p className="text-[15px]">
+            {person.has_quiz
+              ? `${person.first_name} took the roommate quiz. Take it too, and you see how your days, noise, meals and bills fit together.`
+              : 'Take the roommate quiz, nine quick questions. Your match with everyone who took it gets more exact.'}
+          </p>
+          <Link to="/quiz" className="text-brand-deep font-bold underline">
+            Take the quiz
+          </Link>
+        </div>
+      )}
+      {quiz && !person.has_quiz && (
+        <p className="text-soft text-center text-[15px]">
+          {person.first_name} hasn’t taken the roommate quiz yet, so this goes by both your profiles.
+        </p>
+      )}
       <div className="grid gap-4 rounded-[22px] bg-[#feeace] p-5">
         {good.length > 0 && (
           <div>
@@ -140,7 +163,11 @@ export function PersonDetails({ person, mine, areas, withoutSearch }: Props) {
         </dl>
       )}
       <ul aria-label="Habits and languages" className="flex flex-wrap gap-2">
-        {[...habitNames.map((name) => label(habitChip[name], person[name])), ...person.languages].map((item) => (
+        {[
+          ...habitNames.map((name) => label(habitChip[name], person[name])),
+          ...(person.quiz ? chipsOf(person.quiz) : []),
+          ...person.languages,
+        ].map((item) => (
           <li key={item} className="rounded-[13px] bg-[#f7efec] px-3 py-1.5 text-[14.5px] font-semibold">
             {item}
           </li>

@@ -2,6 +2,7 @@ import type { Database } from '../../lib/database.types'
 import { newId } from '../../lib/id'
 import { getSupabase } from '../../lib/supabase'
 import type { Details } from '../discover/api'
+import type { Spot } from '../map/geo'
 import { shrinkPhoto } from '../profile/shrink-photo'
 import type { RoomFilters } from './filters'
 import type { Kind } from './options'
@@ -9,7 +10,16 @@ import type { RoomValues } from './schemas'
 
 type Row = Database['public']['CompositeTypes']['room_card']
 type MaybeEmpty =
-  'description' | 'deposit' | 'room_type' | 'occupancy' | 'owner_photo' | 'owner_verified' | 'my_request'
+  | 'description'
+  | 'deposit'
+  | 'room_type'
+  | 'occupancy'
+  | 'owner_photo'
+  | 'owner_verified'
+  | 'my_request'
+  | 'lat'
+  | 'lng'
+  | 'distance'
 // The generated types can't tell which columns are never empty.
 export type Room = { [K in Exclude<keyof Row, MaybeEmpty | 'kind'>]: NonNullable<Row[K]> } & Pick<Row, MaybeEmpty> & {
     kind: Kind
@@ -21,13 +31,14 @@ export type RoomRequest = Omit<RequestRow, RequestMaybeEmpty> & { [K in RequestM
 
 const BUCKET = 'room-photos'
 export const ROOMS_A_PAGE = 24
+export const ROOMS_ON_MAP = 200
 
 function check<T>({ data, error }: { data: T; error: Error | null }): T {
   if (error) throw error
   return data
 }
 
-export async function findRooms(filters: RoomFilters, offset: number): Promise<Room[]> {
+export async function findRooms(filters: RoomFilters, offset: number, limit = ROOMS_A_PAGE): Promise<Room[]> {
   const supabase = await getSupabase()
   return check(
     await supabase.rpc('find_rooms', {
@@ -37,7 +48,7 @@ export async function findRooms(filters: RoomFilters, offset: number): Promise<R
       p_nearby: filters.nearby,
       p_amenities: filters.amenities,
       p_sort: filters.sort,
-      p_limit: ROOMS_A_PAGE,
+      p_limit: limit,
       p_offset: offset,
     }),
   ) as Room[]
@@ -74,10 +85,10 @@ export async function setRoomSaved(userId: string, roomId: string, save: boolean
 /** Someone met through a room: its owner, or a person who asked about one of your rooms. */
 export async function loadRoomPerson(personId: string): Promise<Details | null> {
   const supabase = await getSupabase()
-  return check(await supabase.rpc('room_person', { p_person: personId }).maybeSingle())
+  return check(await supabase.rpc('room_person', { p_person: personId }).maybeSingle()) as Details | null
 }
 
-export async function postRoom(id: string, values: RoomValues, photos: string[]) {
+export async function postRoom(id: string, values: RoomValues, photos: string[], pin: Spot | null) {
   const supabase = await getSupabase()
   return check(
     await supabase.rpc('post_room', {
@@ -90,13 +101,15 @@ export async function postRoom(id: string, values: RoomValues, photos: string[])
       p_move_in: values.moveIn,
       p_amenities: values.amenities,
       p_photos: photos,
+      p_lat: pin?.lat,
+      p_lng: pin?.lng,
       // The generated types don't know that these may be empty.
       p_description: values.description as string,
       p_deposit: values.deposit as number,
       p_room_type: values.roomType as string,
       p_occupancy: values.occupancy as number,
     }),
-  ) as 'saved' | 'full'
+  ) as 'saved' | 'full' | 'far'
 }
 
 export async function setRoomOpen(id: string, isOpen: boolean) {

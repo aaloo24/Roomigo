@@ -26,6 +26,7 @@ const DashboardPage = lazy(() => import('../features/admin/dashboard-page'))
 const WelcomePage = lazy(() => import('../features/profile/welcome-page'))
 const ProfilePage = lazy(() => import('../features/profile/profile-page'))
 const EditPage = lazy(() => import('../features/profile/edit-page'))
+const QuizPage = lazy(() => import('../features/quiz/quiz-page'))
 const TermsPage = lazy(() => import('../features/legal/terms-page'))
 const PrivacyPage = lazy(() => import('../features/legal/privacy-page'))
 
@@ -55,6 +56,7 @@ export function AppRoutes() {
             <Route path="/reports" element={<ReportsPage />} />
             <Route path="/admin/analytics" element={<DashboardPage />} />
             <Route path="/welcome" element={<WelcomePage />} />
+            <Route path="/quiz" element={<QuizPage />} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/profile/edit/:section" element={<EditPage />} />
           </Route>

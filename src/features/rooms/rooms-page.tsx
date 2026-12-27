@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router'
-import { trackOnce } from '../../analytics/analytics'
+import { track, trackOnce } from '../../analytics/analytics'
 import { AppHeader, TabBar } from '../../components/app-nav'
 import { buttonStyles } from '../../components/button-styles'
 import { Empty } from '../../components/empty'
@@ -8,36 +8,47 @@ import { Icon } from '../../components/icon'
 import { LoadFailed } from '../../components/load-failed'
 import { site } from '../../config/site'
 import { DiscoverTabs } from '../discover/discover-tabs'
+import { PlaceSheet } from '../map/place-sheet'
+import type { Place } from '../map/places'
 import { FoundState } from '../matches/found-state'
 import { useFound } from '../matches/queries'
 import type { Area } from '../profile/api'
 import { countRoomFilters, readFilters, writeFilters, type RoomFilters } from './filters'
 import { kinds, type Kind } from './options'
-import { useRoomRequests, useRooms } from './queries'
+import { ROOMS_ON_MAP } from './api'
+import { useRoomRequests, useRooms, useRoomsOnMap } from './queries'
 import { RoomGrid } from './room-card'
 import { RoomFiltersSheet } from './room-filters-sheet'
 import { WithMe } from './with-me'
 
+const RoomsMap = lazy(() => import('../map/rooms-map'))
+
 export default function RoomsPage() {
-  return <WithMe>{({ areas }) => <Rooms areas={areas} />}</WithMe>
+  return <WithMe>{({ areas, place }) => <Rooms areas={areas} place={place} />}</WithMe>
 }
 
-function Rooms({ areas }: { areas: Area[] }) {
+function Rooms({ areas, place }: { areas: Area[]; place?: Place }) {
   const [address, setAddress] = useSearchParams()
   const filters = readFilters(address)
   const count = countRoomFilters(filters)
   const hasFound = !!useFound().data
   const waiting = useRoomRequests().data?.length ?? 0
-  const [isFiltering, setIsFiltering] = useState(false)
+  const [open, setOpen] = useState<'filters' | 'place'>()
+  const isMap = address.get('view') === 'map'
   const { state } = useLocation() as { state: { notice?: string } | null }
   const [message, setMessage] = useState(state?.notice ?? '')
   const [openedAt] = useState(() => `${Date.now()}`)
   useEffect(() => trackOnce(openedAt, 'rooms_opened'), [openedAt])
 
   const change = (next: RoomFilters) => {
-    setIsFiltering(false)
+    setOpen(undefined)
     setMessage('')
-    setAddress(writeFilters(next), { replace: true })
+    show(next, isMap)
+  }
+  const show = (next: RoomFilters, onMap: boolean) => {
+    const written = writeFilters(next)
+    if (onMap) written.set('view', 'map')
+    setAddress(written, { replace: true })
   }
 
   return (
@@ -45,7 +56,7 @@ function Rooms({ areas }: { areas: Area[] }) {
       <AppHeader>
         <button
           type="button"
-          onClick={() => setIsFiltering(true)}
+          onClick={() => setOpen('filters')}
           aria-label={count ? `Filters, ${count} on` : 'Filters'}
           className="btn relative grid size-12 cursor-pointer place-items-center rounded-2xl bg-white"
         >
@@ -85,21 +96,78 @@ function Rooms({ areas }: { areas: Area[] }) {
         ) : (
           <>
             <KindFilter kind={filters.kind} onChange={(kind) => change({ ...filters, kind })} />
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2.5">
+              <button
+                type="button"
+                onClick={() => setOpen('place')}
+                className="btn flex min-h-11 max-w-full cursor-pointer items-center gap-2 rounded-full bg-white px-4 text-left text-[15px] font-bold"
+              >
+                <Icon name="pin" className="text-brand size-5" />
+                <span className="min-w-0 truncate">
+                  {place ? `Distance from ${place.name}` : 'How far from college or work?'}
+                </span>
+                {place && <Icon name="pencil" className="size-4" />}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!isMap) track('rooms_map_opened')
+                  show(filters, !isMap)
+                }}
+                className="btn bg-night flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-4 text-[15px] font-bold text-white"
+              >
+                <Icon name={isMap ? 'list' : 'map'} className="size-5" />
+                {isMap ? 'Show the list' : 'Show on the map'}
+              </button>
+            </div>
             <p role="status" className="mb-3 font-semibold empty:hidden">
               {message}
             </p>
-            <Feed
-              filters={filters}
-              areas={areas}
-              onMessage={setMessage}
-              onClear={() => change({ nearby: false, amenities: [], sort: filters.sort })}
-            />
+            {isMap ? (
+              <OnMap filters={filters} areas={areas} place={place} />
+            ) : (
+              <Feed
+                filters={filters}
+                areas={areas}
+                place={place}
+                onMessage={setMessage}
+                onClear={() => change({ nearby: false, amenities: [], sort: filters.sort })}
+              />
+            )}
           </>
         )}
       </main>
       <TabBar />
-      {isFiltering && <RoomFiltersSheet filters={filters} onChange={change} onClose={() => setIsFiltering(false)} />}
+      {open === 'filters' && (
+        <RoomFiltersSheet filters={filters} onChange={change} onClose={() => setOpen(undefined)} />
+      )}
+      {open === 'place' && <PlaceSheet chosen={place} onClose={() => setOpen(undefined)} />}
     </div>
+  )
+}
+
+function OnMap({ filters, areas, place }: { filters: RoomFilters; areas: Area[]; place?: Place }) {
+  const rooms = useRoomsOnMap(filters)
+  const loading = (
+    <div role="status" className="grid h-[420px] place-content-center rounded-[30px] bg-[#fbeee6] font-semibold">
+      Loading the map…
+    </div>
+  )
+  if (rooms.isPending || !areas.length) return loading
+  if (!rooms.data) return <LoadFailed onRetry={() => void rooms.refetch()} />
+  return (
+    <>
+      <p role="status" className="mb-3 text-[15px] font-semibold empty:hidden">
+        {rooms.data.length === 0 && 'Nothing here with these filters. Loosen one or two to see more.'}
+        {rooms.data.length === ROOMS_ON_MAP && `The first ${ROOMS_ON_MAP} are on the map. Filter to see others.`}
+      </p>
+      <Suspense fallback={loading}>
+        <RoomsMap rooms={rooms.data} areas={areas} place={place} />
+      </Suspense>
+      <p className="text-soft mt-3 text-[15px]">
+        Places are rough on purpose. Without a pin from the owner, a room is shown in the middle of its area.
+      </p>
+    </>
   )
 }
 
@@ -132,11 +200,12 @@ function KindFilter({ kind, onChange }: { kind?: Kind; onChange: (kind?: Kind) =
 type FeedProps = {
   filters: RoomFilters
   areas: Area[]
+  place?: Place
   onMessage: (message: string) => void
   onClear: () => void
 }
 
-function Feed({ filters, areas, onMessage, onClear }: FeedProps) {
+function Feed({ filters, areas, place, onMessage, onClear }: FeedProps) {
   const feed = useRooms(filters)
   if (feed.isPending) return <FeedLoading />
   if (!feed.data) return <LoadFailed onRetry={() => void feed.refetch()} />
@@ -162,7 +231,7 @@ function Feed({ filters, areas, onMessage, onClear }: FeedProps) {
   }
   return (
     <>
-      <RoomGrid rooms={rooms} areas={areas} onMessage={onMessage} />
+      <RoomGrid rooms={rooms} areas={areas} place={place} onMessage={onMessage} />
       {feed.hasNextPage && (
         <button
           type="button"

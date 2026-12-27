@@ -9,6 +9,7 @@ import { Loading } from '../../components/loading'
 import { PageHeader } from '../../components/page-header'
 import { Sheet } from '../../components/sheet'
 import { PersonDetails } from '../discover/person-details'
+import { Where } from '../map/where'
 import { MatchMoment } from '../matches/match-moment'
 import { label, openTo } from '../profile/options'
 import { Avatar } from '../profile/person-photo'
@@ -49,7 +50,7 @@ function LoadRoom({ id, ...me }: { id: string } & Me) {
   )
 }
 
-function Details({ room, me, mine, areas }: { room: Room } & Me) {
+function Details({ room, me, mine, areas, place }: { room: Room } & Me) {
   const navigate = useNavigate()
   const [open, setOpen] = useState<'ask' | 'person'>()
   const [isMatched, setIsMatched] = useState(false)
@@ -162,6 +163,7 @@ function Details({ room, me, mine, areas }: { room: Room } & Me) {
               </div>
             )}
           </section>
+          <Where room={room} areas={areas} mine={place} />
         </div>
 
         <div className="grid min-w-0 gap-5 lg:sticky lg:top-5">

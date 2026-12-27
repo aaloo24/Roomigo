@@ -1,12 +1,16 @@
 import type { Database } from '../../lib/database.types'
 import { todayInIndia } from '../../lib/dates'
 import { getSupabase } from '../../lib/supabase'
+import type { Answers } from '../quiz/questions'
 
 type Row = Database['public']['Functions']['discover']['Returns'][number]
 type MaybeEmpty =
   'college' | 'company' | 'job_title' | 'bio' | 'photo_path' | 'super_note' | 'verified_kind' | 'verified_domain'
 // The generated types can't tell which columns of a function may be empty.
-export type Person = Omit<Row, MaybeEmpty> & { [K in MaybeEmpty]: string | null }
+export type Person = Omit<Row, MaybeEmpty | 'quiz'> & { [K in MaybeEmpty]: string | null } & {
+  /** Their quiz answers, once both of you took the quiz. */
+  quiz: Answers | null
+}
 /** What someone shares, without how they came into the deck. */
 export type Details = Omit<Person, 'sent_super' | 'super_note'>
 
@@ -37,7 +41,7 @@ export async function loadDeck(): Promise<Person[]> {
   const supabase = await getSupabase()
   const { data, error } = await supabase.rpc('discover', { p_limit: BATCH })
   if (error) throw error
-  return data
+  return data as Person[]
 }
 
 export async function sendSwipe(target: string, action: Action, note?: string): Promise<Answer> {
