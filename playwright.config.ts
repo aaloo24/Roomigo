@@ -19,6 +19,9 @@ export default defineConfig({
       VITE_SUPABASE_URL: 'https://test.supabase.co',
       VITE_SUPABASE_ANON_KEY: 'test-key',
       VITE_CONTACT_EMAIL: 'hello@example.com',
+      VITE_POSTHOG_KEY: 'phc_test',
+      VITE_GA_ID: 'G-TEST',
+      VITE_CLARITY_ID: 'claritytest',
     },
   },
 })

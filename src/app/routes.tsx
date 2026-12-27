@@ -1,5 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router'
+import { ConsentBanner } from '../analytics/consent-banner'
+import { usePageChanges } from '../analytics/use-page-changes'
 import { Loading } from '../components/loading'
 import { LandingPage } from '../features/landing/landing-page'
 import { NotFound } from './not-found'
@@ -16,6 +18,7 @@ const SavedPage = lazy(() => import('../features/saved/saved-page'))
 const SettingsPage = lazy(() => import('../features/settings/settings-page'))
 const GoodbyePage = lazy(() => import('../features/settings/goodbye-page'))
 const ReportsPage = lazy(() => import('../features/safety/reports-page'))
+const DashboardPage = lazy(() => import('../features/admin/dashboard-page'))
 const WelcomePage = lazy(() => import('../features/profile/welcome-page'))
 const ProfilePage = lazy(() => import('../features/profile/profile-page'))
 const EditPage = lazy(() => import('../features/profile/edit-page'))
@@ -24,6 +27,7 @@ const PrivacyPage = lazy(() => import('../features/legal/privacy-page'))
 
 export function AppRoutes() {
   usePageTitle()
+  usePageChanges()
   return (
     <Suspense fallback={<Loading />}>
       <Routes>
@@ -40,6 +44,7 @@ export function AppRoutes() {
             <Route path="/saved" element={<SavedPage />} />
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="/reports" element={<ReportsPage />} />
+            <Route path="/admin/analytics" element={<DashboardPage />} />
             <Route path="/welcome" element={<WelcomePage />} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/profile/edit/:section" element={<EditPage />} />
@@ -47,6 +52,7 @@ export function AppRoutes() {
         </Route>
         <Route path="*" element={<NotFound />} />
       </Routes>
+      <ConsentBanner />
     </Suspense>
   )
 }

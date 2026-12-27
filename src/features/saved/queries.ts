@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { track } from '../../analytics/analytics'
 import { forgetPerson, loadSaved, loadSavedIds, savePerson } from './api'
 
 export const SAVED_KEY = ['saved']
@@ -28,6 +29,8 @@ export function useSetSaved(onMessage: (message: string) => void) {
       show(change, change.save)
     },
     onSuccess: (answer, change) => {
+      if (answer === 'saved') track('profile_saved')
+      if (answer === 'removed') track('profile_unsaved')
       if (answer === 'full' || answer === 'unavailable') show(change, false)
       onMessage(
         {

@@ -3,6 +3,8 @@ import { expect, test } from '@playwright/test'
 test.beforeEach(async ({ page }) => {
   // Never reach a real database from a test.
   await page.route('https://*.supabase.co/**', (route) => route.abort())
+  // Already answered, so the question about analytics isn't in the way. analytics.spec.ts tests it.
+  await page.addInitScript(() => localStorage.setItem('analytics', 'no'))
 })
 
 test('Get Started opens sign-in, and a closed page asks to sign in first', async ({ page }) => {

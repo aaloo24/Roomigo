@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, Navigate, useLocation } from 'react-router'
+import { track } from '../../analytics/analytics'
 import { buttonStyles } from '../../components/button-styles'
 import { FieldError, TextField } from '../../components/form'
 import { Icon } from '../../components/icon'
@@ -23,10 +24,12 @@ function GoogleButton({ onError }: { onError: (message: string) => void }) {
   const [leaving, setLeaving] = useState(false)
   const start = async () => {
     setLeaving(true)
+    track('google_login_started')
     try {
       await goToGoogle()
     } catch (error) {
       setLeaving(false)
+      track('google_login_failed')
       onError(explain(error))
     }
   }
@@ -68,6 +71,7 @@ function EmailForm({ email, onSent }: { email: string; onSent: (email: string) =
   const submit = handleSubmit(async (values) => {
     try {
       await sendCode(values.email)
+      track('email_login_started')
       onSent(values.email)
     } catch (error) {
       console.error('Could not send the code', error)
@@ -116,6 +120,7 @@ function CodeForm({ email, onChangeEmail }: { email: string; onChangeEmail: () =
   const submit = handleSubmit(async ({ code }) => {
     try {
       await checkCode(email, code) // the session listener then moves on to the next screen
+      track('email_login_success')
     } catch (error) {
       setError('code', { message: explain(error) }, { shouldFocus: true })
     }
@@ -134,8 +139,11 @@ function CodeForm({ email, onChangeEmail }: { email: string; onChangeEmail: () =
   return (
     <form noValidate onSubmit={submit} className="grid gap-4">
       <p>
-        We sent an email to <b className="break-all">{email}</b>. Type the code from it, or open its link in this
-        browser.
+        We sent an email to{' '}
+        <b data-clarity-mask="true" className="break-all">
+          {email}
+        </b>
+        . Type the code from it, or open its link in this browser.
       </p>
       <TextField
         {...register('code')}

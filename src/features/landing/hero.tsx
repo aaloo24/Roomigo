@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion'
 import { Link } from 'react-router'
+import { track } from '../../analytics/analytics'
 import { buttonStyles } from '../../components/button-styles'
 import { Icon } from '../../components/icon'
 import { Logo } from '../../components/logo'
@@ -29,7 +30,11 @@ export function Nav() {
           </a>
         ))}
       </nav>
-      <Link to="/signin" className={buttonStyles({ size: 'nav' })}>
+      <Link
+        to="/signin"
+        onClick={() => track('cta_clicked', { cta: 'nav_get_started' })}
+        className={buttonStyles({ size: 'nav' })}
+      >
         Get Started <Icon name="right" />
       </Link>
     </header>
@@ -56,10 +61,18 @@ export function Hero() {
         </h1>
         <motion.p {...rise(0.3)}>{site.description}</motion.p>
         <motion.div {...rise(0.39)} className="flex w-full flex-wrap gap-3 md:gap-5">
-          <Link to="/signin" className={buttonStyles({ size: 'hero' })}>
+          <Link
+            to="/signin"
+            onClick={() => track('cta_clicked', { cta: 'hero_get_started' })}
+            className={buttonStyles({ size: 'hero' })}
+          >
             Get Started <Icon name="right" />
           </Link>
-          <a href="#explore" className={buttonStyles({ size: 'hero', tone: 'plain' })}>
+          <a
+            href="#explore"
+            onClick={() => track('cta_clicked', { cta: 'hero_explore' })}
+            className={buttonStyles({ size: 'hero', tone: 'plain' })}
+          >
             Explore Matches
           </a>
         </motion.div>

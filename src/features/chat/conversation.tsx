@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { motion } from 'framer-motion'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { trackOnce } from '../../analytics/analytics'
 import { buttonStyles } from '../../components/button-styles'
 import { Icon } from '../../components/icon'
 import { Sheet } from '../../components/sheet'
@@ -33,6 +34,13 @@ export function Conversation({ match, mine, areas }: Props) {
   const navigate = useNavigate()
 
   useMarkAsRead(match, !!thread.data)
+  const { match_id: matchId, is_demo: isDemo } = match
+  const [wasNew] = useState(match.is_new)
+  const [openedAt] = useState(() => Date.now())
+  useEffect(() => {
+    if (wasNew) trackOnce(matchId, 'match_opened', { sample: isDemo })
+    trackOnce(`${matchId} ${openedAt}`, 'chat_opened', { sample: isDemo })
+  }, [matchId, isDemo, wasNew, openedAt])
 
   return (
     <section aria-label={`Chat with ${match.first_name}`} className="flex min-h-0 min-w-0 flex-1 flex-col">

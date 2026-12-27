@@ -11,6 +11,7 @@ const titles: Record<string, string> = {
   saved: 'Saved',
   settings: 'Settings',
   reports: 'Reports',
+  admin: 'Founder dashboard',
   welcome: 'Create your profile',
   profile: 'Your profile',
   privacy: 'How we use your information',

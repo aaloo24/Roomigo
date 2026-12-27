@@ -632,6 +632,7 @@ export type Database = {
           created_at: string
           email: string
           id: string
+          source: string | null
         }
         ComputedFields: never
         Insert: {
@@ -639,12 +640,14 @@ export type Database = {
           created_at?: string
           email: string
           id?: string
+          source?: string | null
         }
         Update: {
           city?: string
           created_at?: string
           email?: string
           id?: string
+          source?: string | null
         }
         Relationships: []
       }
@@ -700,6 +703,7 @@ export type Database = {
       end_match: { Args: { p_match: string }; Returns: undefined }
       finish_email_check: { Args: { p_check: string }; Returns: string }
       found_roommate: { Args: { p_match?: string }; Returns: undefined }
+      founder_stats: { Args: { p_days?: number; p_samples?: boolean }; Returns: Json }
       join_waitlist: { Args: { p_city: string; p_email: string }; Returns: undefined }
       lift_pause: { Args: { p_person: string }; Returns: undefined }
       list_reports: {
@@ -720,6 +724,7 @@ export type Database = {
         }[]
       }
       look_again: { Args: Record<PropertyKey, never>; Returns: undefined }
+      mark_active: { Args: Record<PropertyKey, never>; Returns: undefined }
       matched_person: {
         Args: { p_match: string }
         Returns: {
@@ -852,6 +857,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      set_alert_rule: { Args: { p_few: number; p_lowest: number; p_metric: string }; Returns: undefined }
       start_email_check: {
         Args: { p_email: string }
         Returns: {

@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useEffectEvent, useState } from 'react'
 import { Link, Navigate } from 'react-router'
+import { track, trackOnce } from '../../analytics/analytics'
 import { AppHeader, TabBar } from '../../components/app-nav'
 import { buttonStyles } from '../../components/button-styles'
 import { Empty } from '../../components/empty'
@@ -36,6 +37,7 @@ export default function DiscoverPage() {
 }
 
 type Me = { id: string; first_name: string; photo_path: string | null }
+const swipeEvent = { pass: 'swipe_left', key: 'swipe_right', super: 'super_like' } as const
 type Swipe = { person: Person; action: Action; note?: string }
 
 function Discover({ me, mine, areas }: { me: Me; mine: Mine; areas: Area[] }) {
@@ -49,6 +51,7 @@ function Discover({ me, mine, areas }: { me: Me; mine: Mine; areas: Area[] }) {
   const [lastAction, setLastAction] = useState<Action>('key')
   const [message, setMessage] = useState('')
   const [matched, setMatched] = useState<Person[]>([])
+  const [openedAt] = useState(() => `${Date.now()}`)
   const [open, setOpen] = useState<'why' | 'filters' | 'super'>()
 
   const people = deck.data?.filter((person) => !decided.has(person.id)) ?? []
@@ -60,6 +63,9 @@ function Discover({ me, mine, areas }: { me: Me; mine: Mine; areas: Area[] }) {
     onMutate: () => setWaiting((count) => count + 1),
     onSettled: () => setWaiting((count) => count - 1),
     onSuccess: (answer, { person, action }) => {
+      const about = { score: person.score, sample: person.is_demo }
+      if (answer === 'saved' || answer === 'matched') track(swipeEvent[action], about)
+      if (answer === 'matched') track('match_created', about)
       if (action === 'super') void queryClient.invalidateQueries({ queryKey: SUPER_KEY })
       if (answer === 'matched') {
         setMatched((people) => [...people, person])
@@ -114,6 +120,18 @@ function Discover({ me, mine, areas }: { me: Me; mine: Mine; areas: Area[] }) {
   useEffect(() => {
     if (runsLow && !isFetching && !isError) void refetch()
   }, [runsLow, isFetching, isError, refetch])
+
+  useEffect(() => trackOnce(openedAt, 'discover_screen_opened'), [openedAt])
+  useEffect(() => {
+    if (!deck.data?.length) return
+    trackOnce(`${deck.dataUpdatedAt}`, 'compatibility_calculated', {
+      people: deck.data.length,
+      best_score: Math.max(...deck.data.map((person) => person.score)),
+    })
+  }, [deck.data, deck.dataUpdatedAt])
+  useEffect(() => {
+    if (top && !found.data) trackOnce(top.id, 'profile_card_viewed', { score: top.score, sample: top.is_demo })
+  }, [top, found.data])
 
   const onKey = useEffectEvent((event: KeyboardEvent) => {
     const busy = open || matched.length || event.repeat || event.altKey || event.ctrlKey || event.metaKey

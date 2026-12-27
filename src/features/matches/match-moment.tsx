@@ -1,6 +1,7 @@
 import { motion, useReducedMotion } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
+import { trackOnce } from '../../analytics/analytics'
 import { buttonStyles } from '../../components/button-styles'
 import { Icon } from '../../components/icon'
 import { PersonPhoto, type Face } from '../profile/person-photo'
@@ -21,6 +22,8 @@ export function MatchMoment({ me, person, onClose }: Props) {
   const [has3d, setHas3d] = useState(!isStill)
   const [isOpen, setIsOpen] = useState(!!isStill)
   const navigate = useNavigate()
+
+  useEffect(() => trackOnce(person.id, 'match_viewed', { sample: person.is_demo }), [person])
 
   useEffect(() => {
     const element = dialog.current!

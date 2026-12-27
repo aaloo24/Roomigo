@@ -1,10 +1,12 @@
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
+import { startAnalytics } from '../analytics/analytics'
 import '../styles/index.css'
 import { App } from './app'
 import { reloadAfterDeploy } from './reload-after-deploy'
 
 reloadAfterDeploy()
+startAnalytics()
 
 const root = document.getElementById('root')!
 const app = <App router={(routes) => <BrowserRouter>{routes}</BrowserRouter>} />

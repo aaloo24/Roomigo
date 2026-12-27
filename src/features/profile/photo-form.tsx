@@ -4,6 +4,7 @@ import { motion } from 'framer-motion'
 import { useRef } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import type { z } from 'zod'
+import { track } from '../../analytics/analytics'
 import { FieldError, TextArea } from '../../components/form'
 import { Icon } from '../../components/icon'
 import { bouncy } from '../../lib/motion'
@@ -29,6 +30,7 @@ function PhotoPicker({ current }: { current: string | null }) {
         throw new UnreadablePicture('Not a usable picture', { cause })
       })
       await savePhoto(userId, current, photo)
+      track('profile_picture_uploaded')
     },
     onError: (error) => console.error('Could not change the photo', error),
     onSettled: async () => {

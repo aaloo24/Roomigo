@@ -60,3 +60,10 @@ export async function askSampleToReply(matchId: string) {
   const { error } = await supabase.rpc('sample_reply', { p_match: matchId })
   if (error) throw error
 }
+
+/** Remembers that this person opened the app today. */
+export async function markActive() {
+  const supabase = await getSupabase()
+  const { error } = await supabase.rpc('mark_active')
+  if (error) throw error
+}

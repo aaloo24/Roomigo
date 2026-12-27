@@ -1,6 +1,8 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
+import { isConfigured } from '../../analytics/analytics'
+import { AnalyticsChoice } from '../../analytics/analytics-choice'
 import { Contact } from '../../components/contact'
 import { Failed } from '../../components/failed'
 import { Icon, type IconName } from '../../components/icon'
@@ -50,6 +52,14 @@ export default function SettingsPage() {
       <main className="mx-auto grid max-w-[720px] grid-cols-[minmax(0,1fr)] gap-4 px-4 pb-20 sm:px-5">
         <h1 className="mb-1 text-[clamp(30px,5vw,44px)]">Settings</h1>
         {isAdmin && (
+          <Block icon="bars" title="Founder dashboard">
+            <p className="mb-2">Users, matches, chats and who comes back.</p>
+            <Link to="/admin/analytics" className="font-bold underline">
+              Open the dashboard
+            </Link>
+          </Block>
+        )}
+        {isAdmin && (
           <Block icon="flag" title="Reports">
             <p className="mb-2">You can read reports from members and decide what happens.</p>
             <Link to="/reports" className="font-bold underline">
@@ -65,6 +75,11 @@ export default function SettingsPage() {
         <Block icon="lock" title="Blocked people">
           <BlockedList />
         </Block>
+        {isConfigured && (
+          <Block icon="shield" title="Analytics">
+            <AnalyticsChoice />
+          </Block>
+        )}
         <Block icon="user" title="Your account">
           <p className="mb-2 break-words">
             Signed in as <b>{email}</b>

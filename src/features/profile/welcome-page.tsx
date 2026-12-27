@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate } from 'react-router'
+import { track, trackOnce } from '../../analytics/analytics'
 import { buttonStyles } from '../../components/button-styles'
 import { FieldError } from '../../components/form'
 import { Icon } from '../../components/icon'
@@ -38,15 +39,28 @@ function Steps({ data, onFinished }: { data: MyProfile; onFinished: () => void }
   const isLast = index === sections.length - 1
   const heading = useRef<HTMLHeadingElement>(null)
   const moved = index !== resumed
+  const isNew = resumed === 0
 
   const finish = useMutation({
     mutationFn: completeProfile,
     onSuccess: async () => {
+      track('onboarding_completed')
       onFinished()
       await queryClient.invalidateQueries({ queryKey: myProfileKey(userId) })
     },
     onError: (error) => console.error('Could not finish the profile', error),
   })
+
+  useEffect(() => {
+    if (isNew) trackOnce('start', 'onboarding_started')
+  }, [isNew])
+
+  const next = () => {
+    if (isNew && index === 0) trackOnce('new', 'profile_created')
+    trackOnce(section.id, 'onboarding_step_completed', { step: section.id, number: index + 1 })
+    if (isLast) finish.mutate()
+    else setPlace([index + 1, 1])
+  }
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
@@ -102,7 +116,7 @@ function Steps({ data, onFinished }: { data: MyProfile; onFinished: () => void }
                   data={data}
                   submitLabel={isLast ? (finish.isPending ? 'Finishing…' : 'Finish my profile') : 'Continue'}
                   onBack={index > 0 ? () => setPlace([index - 1, -1]) : undefined}
-                  onDone={() => (isLast ? finish.mutate() : setPlace([index + 1, 1]))}
+                  onDone={next}
                 />
                 <div role="alert" className="empty:hidden">
                   <FieldError>

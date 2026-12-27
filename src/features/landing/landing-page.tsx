@@ -1,4 +1,6 @@
+import { useEffect } from 'react'
 import { Link } from 'react-router'
+import { trackOnce } from '../../analytics/analytics'
 import { Contact } from '../../components/contact'
 import { Logo } from '../../components/logo'
 import { site } from '../../config/site'
@@ -9,6 +11,7 @@ import { Hero, Nav } from './hero'
 import { HowItWorks } from './how-it-works'
 
 export function LandingPage() {
+  useEffect(() => trackOnce('visit', 'landing_page_viewed'), [])
   return (
     <div id="top" className="mx-auto max-w-[1388px] p-[clamp(10px,2.2vw,34px)]">
       <main>
