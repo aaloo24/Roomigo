@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { motion } from 'framer-motion'
 import { useState } from 'react'
-import { Link, Navigate } from 'react-router'
+import { Link, Navigate, useSearchParams } from 'react-router'
 import { AppHeader, TabBar } from '../../components/app-nav'
 import { buttonStyles } from '../../components/button-styles'
 import { Empty } from '../../components/empty'
@@ -20,10 +20,12 @@ import { MATCHES_KEY } from '../matches/queries'
 import { PersonPhoto } from '../profile/person-photo'
 import { useAreas, useMyProfile } from '../profile/queries'
 import { VerifiedMark } from '../profile/verified'
+import { SavedRooms } from '../rooms/saved-rooms'
 import { SafetyActions } from '../safety/safety-actions'
 import type { SavedPerson } from './api'
 import { SAVED_KEY, useSaved, useSavedIds } from './queries'
 import { SaveButton } from './save-button'
+import { SavedTabs } from './saved-tabs'
 
 const state = ({ is_match, my_action }: SavedPerson) => {
   if (is_match) return 'You matched'
@@ -32,6 +34,11 @@ const state = ({ is_match, my_action }: SavedPerson) => {
 }
 
 export default function SavedPage() {
+  const isRooms = useSearchParams()[0].get('show') === 'rooms'
+  return isRooms ? <SavedRooms /> : <SavedPeople />
+}
+
+function SavedPeople() {
   const queryClient = useQueryClient()
   const saved = useSaved()
   const ids = useSavedIds()
@@ -74,7 +81,7 @@ export default function SavedPage() {
     <div className="flex min-h-dvh flex-col bg-[linear-gradient(140deg,#fff9f8,#fff3ee_45%,#fee6d9)]">
       <AppHeader />
       <main className="mx-auto flex w-full max-w-[1120px] flex-1 flex-col px-4 pb-28 sm:px-5 md:pb-12">
-        <h1 className="text-[clamp(30px,5vw,44px)]">Saved</h1>
+        <SavedTabs />
         <p role="status" className="mt-1 font-semibold empty:hidden">
           {message}
         </p>

@@ -34,7 +34,8 @@ export function DeleteSheet({ onClose }: { onClose: () => void }) {
         <ul className="-mt-2 grid list-disc gap-1.5 pl-5">
           <li>your profile, photo and answers</li>
           <li>your matches and chats, for the other person too</li>
-          <li>your saved people, keys, blocks and badge</li>
+          <li>your rooms, their photos and requests about them</li>
+          <li>your saved people and rooms, keys, blocks and badge</li>
           <li>your place on the waitlist, if you used the same email</li>
         </ul>
         <p>Reports about safety stay for up to a year. If you only need a break, choose “I found my roommate”.</p>

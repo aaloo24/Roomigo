@@ -17,6 +17,7 @@ export const forGoogle: ReadonlySet<EventName> = new Set<EventName>([
 export function cleanPath(pathname: string) {
   const [, first = '', second = '', third = ''] = pathname.split('/')
   if (first === 'chat' && second) return '/chat/:person'
+  if (first === 'rooms' && second && second !== 'new' && second !== 'mine') return '/rooms/:room'
   if (first === 'profile' && second === 'edit' && third) return '/profile/edit'
   return `/${first}`
 }
@@ -53,7 +54,7 @@ const allowed = new Set([
   '$device_type',
   '$referring_domain',
   ...campaign,
-  ...['cta', 'step', 'number', 'section', 'score', 'sample', 'people', 'best_score'],
+  ...['cta', 'step', 'number', 'section', 'score', 'sample', 'people', 'best_score', 'kind', 'accepted'],
 ])
 
 export const keepAllowed = (details: Record<string, unknown>) =>

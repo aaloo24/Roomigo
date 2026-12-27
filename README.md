@@ -49,3 +49,5 @@ Both are in `src/config/site.ts`, and only there. `public/link-preview.jpg` show
 ## Pictures
 
 `src/assets/local-art/` is ignored by Git, because we don't have clear rights to those pictures. Without them the page shows 3D keys and initials instead of people. Put licensed pictures there under the same names to try them. To publish them, remove the folder from `.gitignore`.
+
+`src/assets/sample-rooms/` holds free photos for the sample rooms, credited in [docs/PHOTO-CREDITS.md](docs/PHOTO-CREDITS.md).

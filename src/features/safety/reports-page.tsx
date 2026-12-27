@@ -85,6 +85,18 @@ function ReportCard({ report }: { report: Report }) {
           <b>Note with their super key:</b> {evidence.note}
         </p>
       )}
+      {evidence.rooms?.map((room, index) => (
+        <p key={index} className="text-[15px] break-words whitespace-pre-line">
+          <b>Their room:</b> {room.title}, ₹{room.rent.toLocaleString('en-IN')} a month
+          {room.deposit !== null && `, deposit ₹${room.deposit.toLocaleString('en-IN')}`}
+          {room.description && `\n${room.description}`}
+        </p>
+      ))}
+      {evidence.room_notes?.map((note, index) => (
+        <p key={index} className="text-[15px] break-words">
+          <b>Asked about the reporter’s room:</b> {note}
+        </p>
+      ))}
       {evidence.messages.length > 0 && (
         <details>
           <summary className="cursor-pointer font-bold">Last messages ({evidence.messages.length})</summary>

@@ -1,4 +1,5 @@
 import type { SectionId } from '../features/profile/options'
+import type { Kind } from '../features/rooms/options'
 
 /**
  * Everything we measure, and the only details that go with it. Never add names, addresses, message text, gender,
@@ -40,6 +41,14 @@ export type Events = {
   // Saved
   profile_saved: undefined
   profile_unsaved: undefined
+  // Rooms
+  rooms_opened: undefined
+  room_opened: { kind: Kind; sample: boolean }
+  room_posted: { kind: Kind }
+  room_saved: undefined
+  room_unsaved: undefined
+  room_request_sent: { kind: Kind; sample: boolean }
+  room_request_answered: { accepted: boolean }
 }
 
 export type EventName = keyof Events

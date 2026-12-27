@@ -59,7 +59,7 @@ Known limit: a paused person can delete their account and sign up again.
 - The deck is almost three times faster with 10,000 members, measured on a local copy.
 - An automatic accessibility check of 14 screens at two sizes, with its few findings fixed.
 
-## Stage 1.5: analytics (ready for testing)
+## Stage 1.5: analytics (done)
 
 - A founder dashboard at `/admin/analytics`, open only to accounts in `private.admins`: users, profiles, swipes, matches, messages, who comes back, and how far new people get. By period, and for students, professionals and each city.
 - Alerts when too few people finish their profile, match or chat. The limits and the smallest group can be changed on the page.
@@ -68,10 +68,21 @@ Known limit: a paused person can delete their account and sign up again.
 
 Not done on purpose: alerts by email (needs the email service), and feature flags. Flags in PostHog would be missing for everyone who says no to analytics, so they should live in our own database, together with the first feature that needs one.
 
+## Stage 2, step 1: rooms (ready for testing)
+
+- Post a room, say you need one, or find people to rent with. Up to three each, with six photos, amenities, rent, deposit and date. Hidden details such as the location are removed from photos.
+- Discover has People and Rooms side by side. Rooms can be filtered and sorted, and show how well you fit the person.
+- A room page with a photo gallery, and saved rooms on the Saved screen.
+- "I'm interested" sends the owner a request with an optional note. A yes makes a match and opens the chat. Nobody is told about a no.
+- A listing hides itself after 45 days unless its owner says it is still current. Block, report, pause and account deletion cover rooms too.
+- Sample rooms for testers. See `supabase/demo/rooms.sql`.
+
+Stage 2 continues in three more steps: map and compatibility, chat and notifications, then trust.
+
 ## Before the public launch
 
 Everything left is in [docs/LAUNCH.md](docs/LAUNCH.md). Most of it needs an account, a decision or a person, not code. Not done by code yet: an email about unread messages, which needs the email service first.
 
 ## Next
 
-Stage 1.5 is complete when it has been tested. Stage 2 (rooms) starts only when the owner asks, after looking at how people use Stage 1.
+Stage 2, step 2 (map and compatibility) starts when the owner has tested step 1 and asks for it.

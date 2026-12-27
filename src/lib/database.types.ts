@@ -529,6 +529,200 @@ export type Database = {
           },
         ]
       }
+      room_amenities: {
+        Row: {
+          amenity: string
+          room_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amenity: string
+          room_id: string
+        }
+        Update: {
+          amenity?: string
+          room_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'room_amenities_room_id_fkey'
+            columns: ['room_id']
+            isOneToOne: false
+            referencedRelation: 'room_listings'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      room_images: {
+        Row: {
+          path: string
+          position: number
+          room_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          path: string
+          position: number
+          room_id: string
+        }
+        Update: {
+          path?: string
+          position?: number
+          room_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'room_images_room_id_fkey'
+            columns: ['room_id']
+            isOneToOne: false
+            referencedRelation: 'room_listings'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      room_listings: {
+        Row: {
+          area_ids: number[]
+          city: string
+          created_at: string
+          deposit: number | null
+          description: string | null
+          fresh_until: string
+          id: string
+          is_open: boolean
+          kind: string
+          move_in: string
+          occupancy: number | null
+          open_to: string[]
+          owner_id: string
+          rent: number
+          room_type: string | null
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          area_ids: number[]
+          city: string
+          created_at?: string
+          deposit?: number | null
+          description?: string | null
+          fresh_until: string
+          id: string
+          is_open?: boolean
+          kind: string
+          move_in: string
+          occupancy?: number | null
+          open_to: string[]
+          owner_id: string
+          rent: number
+          room_type?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          area_ids?: number[]
+          city?: string
+          created_at?: string
+          deposit?: number | null
+          description?: string | null
+          fresh_until?: string
+          id?: string
+          is_open?: boolean
+          kind?: string
+          move_in?: string
+          occupancy?: number | null
+          open_to?: string[]
+          owner_id?: string
+          rent?: number
+          room_type?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'room_listings_owner_id_fkey'
+            columns: ['owner_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      room_requests: {
+        Row: {
+          answer: string | null
+          created_at: string
+          note: string | null
+          room_id: string
+          sender_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          answer?: string | null
+          created_at?: string
+          note?: string | null
+          room_id: string
+          sender_id: string
+        }
+        Update: {
+          answer?: string | null
+          created_at?: string
+          note?: string | null
+          room_id?: string
+          sender_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'room_requests_room_id_fkey'
+            columns: ['room_id']
+            isOneToOne: false
+            referencedRelation: 'room_listings'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'room_requests_sender_id_fkey'
+            columns: ['sender_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      saved_rooms: {
+        Row: {
+          created_at: string
+          room_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          room_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          room_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'saved_rooms_room_id_fkey'
+            columns: ['room_id']
+            isOneToOne: false
+            referencedRelation: 'room_listings'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'saved_rooms_user_id_fkey'
+            columns: ['user_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       suspensions: {
         Row: {
           created_at: string
@@ -657,6 +851,8 @@ export type Database = {
     }
     Functions: {
       am_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      answer_room_request: { Args: { p_accept: boolean; p_room: string; p_sender: string }; Returns: string }
+      ask_about_room: { Args: { p_note?: string; p_room: string }; Returns: string }
       block_person: { Args: { p_target: string }; Returns: undefined }
       close_report: { Args: { p_outcome: string; p_report: string }; Returns: undefined }
       complete_profile: { Args: Record<PropertyKey, never>; Returns: undefined }
@@ -701,6 +897,25 @@ export type Database = {
         }[]
       }
       end_match: { Args: { p_match: string }; Returns: undefined }
+      find_rooms: {
+        Args: {
+          p_amenities?: string[]
+          p_kind?: string
+          p_limit?: number
+          p_max_rent?: number
+          p_nearby?: boolean
+          p_offset?: number
+          p_room_type?: string
+          p_sort?: string
+        }
+        Returns: Database['public']['CompositeTypes']['room_card'][]
+        SetofOptions: {
+          from: '*'
+          to: 'room_card'
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       finish_email_check: { Args: { p_check: string }; Returns: string }
       found_roommate: { Args: { p_match?: string }; Returns: undefined }
       founder_stats: { Args: { p_days?: number; p_samples?: boolean }; Returns: Json }
@@ -794,6 +1009,36 @@ export type Database = {
           verified_kind: string
         }[]
       }
+      my_room_requests: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          age: number
+          asked_at: string
+          college: string
+          company: string
+          first_name: string
+          id: string
+          is_demo: boolean
+          job_title: string
+          note: string
+          occupation: string
+          photo_path: string
+          room_id: string
+          room_title: string
+          score: number
+          verified_kind: string
+        }[]
+      }
+      my_rooms: {
+        Args: Record<PropertyKey, never>
+        Returns: Database['public']['CompositeTypes']['room_card'][]
+        SetofOptions: {
+          from: '*'
+          to: 'room_card'
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       my_saved: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -832,12 +1077,86 @@ export type Database = {
           verified_kind: string
         }[]
       }
+      my_saved_rooms: {
+        Args: Record<PropertyKey, never>
+        Returns: Database['public']['CompositeTypes']['room_card'][]
+        SetofOptions: {
+          from: '*'
+          to: 'room_card'
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      post_room: {
+        Args: {
+          p_amenities: string[]
+          p_area_ids: number[]
+          p_deposit: number
+          p_description: string
+          p_kind: string
+          p_move_in: string
+          p_occupancy: number
+          p_open_to: string[]
+          p_photos: string[]
+          p_rent: number
+          p_room: string
+          p_room_type: string
+          p_title: string
+        }
+        Returns: string
+      }
       read_chat: { Args: { p_match: string }; Returns: undefined }
       report_person: {
         Args: { p_block?: boolean; p_details?: string; p_reason: string; p_target: string }
         Returns: string
       }
       restart_samples: { Args: Record<PropertyKey, never>; Returns: undefined }
+      room: {
+        Args: { p_room: string }
+        Returns: Database['public']['CompositeTypes']['room_card'][]
+        SetofOptions: {
+          from: '*'
+          to: 'room_card'
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      room_person: {
+        Args: { p_person: string }
+        Returns: {
+          age: number
+          area_ids: number[]
+          bio: string
+          budget_max: number
+          budget_min: number
+          budget_score: number
+          cleanliness: string
+          college: string
+          company: string
+          drinking: string
+          first_name: string
+          flat_status: string
+          food: string
+          food_score: number
+          gender: string
+          guests: string
+          id: string
+          is_demo: boolean
+          job_title: string
+          languages: string[]
+          lifestyle_score: number
+          location_score: number
+          move_in: string
+          occupation: string
+          occupation_score: number
+          photo_path: string
+          score: number
+          sleep: string
+          smoking: string
+          verified_domain: string
+          verified_kind: string
+        }[]
+      }
       sample_reply: { Args: { p_match: string }; Returns: undefined }
       save_person: { Args: { p_target: string }; Returns: string }
       send_message: {
@@ -858,6 +1177,7 @@ export type Database = {
         }
       }
       set_alert_rule: { Args: { p_few: number; p_lowest: number; p_metric: string }; Returns: undefined }
+      set_room_open: { Args: { p_open: boolean; p_room: string }; Returns: boolean }
       start_email_check: {
         Args: { p_email: string }
         Returns: {
@@ -872,7 +1192,36 @@ export type Database = {
       [_ in never]: never
     }
     CompositeTypes: {
-      [_ in never]: never
+      room_card: {
+        id: string | null
+        kind: string | null
+        title: string | null
+        description: string | null
+        rent: number | null
+        deposit: number | null
+        area_ids: number[] | null
+        room_type: string | null
+        occupancy: number | null
+        open_to: string[] | null
+        move_in: string | null
+        created_at: string | null
+        amenities: string[] | null
+        photos: string[] | null
+        owner_id: string | null
+        owner_name: string | null
+        owner_age: number | null
+        owner_photo: string | null
+        owner_verified: string | null
+        is_demo: boolean | null
+        score: number | null
+        is_mine: boolean | null
+        is_match: boolean | null
+        is_saved: boolean | null
+        my_request: string | null
+        is_open: boolean | null
+        is_stale: boolean | null
+        waiting: number | null
+      }
     }
   }
 }

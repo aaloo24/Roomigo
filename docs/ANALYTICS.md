@@ -64,6 +64,11 @@ No tool gets names, emails, gender, photos, answers or messages. `src/analytics/
 | `conversation_started` | The first message in a chat | `sample` |
 | `message_sent` | A message reached the server | `sample` |
 | `profile_saved`, `profile_unsaved` | The Saved list changed | |
+| `rooms_opened` | The room feed opened | |
+| `room_opened`, `room_posted` | A room page opened, or a new listing went live | `kind` |
+| `room_saved`, `room_unsaved` | The saved rooms changed | |
+| `room_request_sent` | Someone asked about a room | `kind` |
+| `room_request_answered` | The owner said yes or no | `accepted` |
 
 `sample` is true for the made-up people that only testers see. Filter them out in PostHog with `sample` is not `true`.
 
@@ -90,6 +95,8 @@ Product analytics, New insight, Funnel:
 | Back after 1, 7, 30 days | Opened the app on exactly that day after joining. Only people for whom that day is over. Visits count from the first profile step, where people confirm their age. |
 | Messages in a chat | Average over the period's matches that have a message |
 | Time to first match, first chat | Median time after finishing the profile, for firsts in the period |
+
+Asking about a room counts as sending a key, and so does the owner's yes.
 
 Alerts always look at the last 30 days. By default they warn when fewer than 50% finish their profile, 10% match or 20% chat, from 20 people or matches.
 

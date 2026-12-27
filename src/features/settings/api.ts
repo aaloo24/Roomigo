@@ -1,5 +1,6 @@
 import type { Supabase } from '../../lib/supabase'
 import { createSideClient, getSupabase } from '../../lib/supabase'
+import { deleteAllRoomPhotos } from '../rooms/api'
 
 export async function loadVerification() {
   const supabase = await getSupabase()
@@ -51,6 +52,7 @@ export async function deleteAccount(userId: string) {
   const supabase = await getSupabase()
   const { error: photos } = await supabase.storage.from('profile-photos').remove([`${userId}/1.jpg`, `${userId}/2.jpg`])
   if (photos) throw photos
+  await deleteAllRoomPhotos(userId)
   const { error } = await supabase.rpc('delete_account')
   if (error) throw error
 }

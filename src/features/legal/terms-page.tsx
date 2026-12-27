@@ -7,7 +7,7 @@ const parts: Part[] = [
   [
     `What ${site.name} is`,
     [
-      `${site.name} helps people find someone to share a home with. We introduce people. We don’t rent out homes, and we are not part of any agreement you make with another member or a landlord.`,
+      `${site.name} helps people find a room and someone to share a home with. We introduce people. We don’t rent out homes, and we are not part of any agreement you make with another member or a landlord.`,
       'Using it is free.',
     ],
   ],
@@ -16,7 +16,8 @@ const parts: Part[] = [
     [
       'You must be 18 or older.',
       'One account for each person, about yourself, with true answers and a photo of you.',
-      'It is for finding a roommate. It is not for dating, selling or advertising.',
+      'It is for finding a roommate or a room to share. It is not for dating, selling or advertising.',
+      'Only post a room that is real, that you may share, and at its true rent. Use your own photos of that room.',
     ],
   ],
   [
@@ -33,8 +34,9 @@ const parts: Part[] = [
     'Stay safe',
     [
       'We don’t check who people are or look into their past. The badge only shows that someone could read email at a college or work address.',
+      'We don’t check rooms, rents or papers.',
       'The match score compares your answers. It is not a promise that you will get along.',
-      'Meet in a public place first, and tell a friend. See the home and the papers before you pay a deposit.',
+      'Meet in a public place first, and tell a friend. See the home and the papers before you pay anything.',
       'If something feels wrong, block and report the person. If you are in danger, call 112.',
     ],
   ],
@@ -46,7 +48,7 @@ const parts: Part[] = [
     ],
   ],
   [
-    'Your words and photo',
+    'Your words and photos',
     [
       'They stay yours. You let us store them and show them to other members, as the page about your information describes, until you delete them.',
       'You can delete your account in Settings at any time.',
