@@ -1,4 +1,5 @@
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
+import { track } from '../../analytics/analytics'
 import { Icon } from '../../components/icon'
 import { LoadFailed } from '../../components/load-failed'
 import { Loading } from '../../components/loading'
@@ -28,7 +29,15 @@ export default function EditPage() {
       <main className="mx-auto max-w-[720px] px-4 pb-16 sm:px-5">
         <div className="grid gap-7 rounded-[34px] bg-white p-6 shadow-[0_26px_44px_-26px_rgba(120,60,30,.4)] sm:p-9">
           <h1 className="text-[clamp(28px,4.4vw,40px)]">{section.short}</h1>
-          <Section id={section.id} data={data} submitLabel="Save" onDone={() => void navigate('/profile')} />
+          <Section
+            id={section.id}
+            data={data}
+            submitLabel="Save"
+            onDone={() => {
+              track('profile_updated', { section: section.id })
+              void navigate('/profile')
+            }}
+          />
         </div>
       </main>
     </div>

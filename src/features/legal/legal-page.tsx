@@ -23,7 +23,7 @@ export function LegalPage({ title, version, parts, children }: Props) {
             </ul>
           </section>
         ))}
-        <p className="mt-9 text-[17px] empty:hidden">{children}</p>
+        <div className="mt-9 grid gap-6 text-[17px] empty:hidden">{children}</div>
       </main>
     </div>
   )

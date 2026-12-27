@@ -1,3 +1,5 @@
+import { isConfigured } from '../../analytics/analytics'
+import { AnalyticsChoice } from '../../analytics/analytics-choice'
 import { Contact } from '../../components/contact'
 import { site } from '../../config/site'
 import { LegalPage, type Part } from './legal-page'
@@ -15,6 +17,7 @@ const parts: Part[] = [
       'Whether you found a roommate, and if it was someone you matched with here.',
       'Who you save, block or report, and what you write in a report. If you matched with the person you report, also the last 50 messages of your chat.',
       'Your college or work email, if you confirm one for the badge.',
+      'The days you open the app, but not the time or what you do. We use them to count how many people come back, and forget them after 180 days.',
       'Who you skip or send a key to, any note you write with a super key, and the filters you choose.',
       'If you joined the waitlist: your email and city. For a day we also keep a scrambled form of your network address, to stop made-up signups.',
     ],
@@ -24,7 +27,20 @@ const parts: Part[] = [
     [
       'To show you people who could be a good roommate for you, and to show you to them.',
       `To make sure everyone on ${site.name} is 18 or older.`,
+      `To count how ${site.name} is doing, such as how many people match. We look at totals.`,
       'We don’t sell your information, and we don’t use it for advertising.',
+    ],
+  ],
+  [
+    'Measuring how the app is used',
+    [
+      'We ask you first. Until you say yes, none of these tools is loaded and they receive nothing. If your browser tells every site not to share your data, we take that as a no.',
+      'PostHog, with servers in the EU: steps you take, such as finishing your profile, swiping or sending a message, with the match score but never who it was or what you wrote. It knows your account by a random number.',
+      'Google Analytics: which site brought you here, the pages you open, and whether you joined. Its advertising features are off.',
+      'Microsoft Clarity: how people move and tap on the home page, the sign-in page and our two information pages, with what you type hidden. It never runs on pages behind the sign-in.',
+      'These companies also receive your network address and the kind of device you use, and store a random number in your browser. Google and Microsoft may handle this outside India and the EU.',
+      'None of them receives your name, email, gender, photo, answers or messages.',
+      'You can change your mind at any time in Settings or at the end of this page, on each device. What was already sent stays with them for as long as they keep it.',
     ],
   ],
   [
@@ -60,6 +76,7 @@ const parts: Part[] = [
 export default function PrivacyPage() {
   return (
     <LegalPage title="How we use your information" version={PRIVACY_VERSION} parts={parts}>
+      {isConfigured && <AnalyticsChoice />}
       <Contact before="To ask what we hold about you, have it corrected or deleted, or complain, write to" />
     </LegalPage>
   )

@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { motion } from 'framer-motion'
 import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
+import { track } from '../../analytics/analytics'
 import { buttonStyles } from '../../components/button-styles'
 import { Icon } from '../../components/icon'
 import { site } from '../../config/site'
@@ -30,6 +31,7 @@ export function WaitlistForm() {
     try {
       await joinWaitlist(entry)
       setJoinedCity(entry.city)
+      track('waitlist_joined')
     } catch (error) {
       console.error('Could not join the waitlist', error)
       const isBusy = (error as { code?: string }).code === 'PT429' // the limit in the database

@@ -1,7 +1,10 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
+import { todayInIndia } from '../../lib/dates'
 import { openChannel } from '../../lib/live-channel'
 import { useUser } from '../auth/session'
+import { useMyProfile } from '../profile/queries'
+import { markActive } from './api'
 import { useIsLive } from './live-state'
 import { retryAll } from './outbox'
 import { refresh, sender } from './queries'
@@ -10,6 +13,26 @@ import { refresh, sender } from './queries'
 export function Live() {
   const { userId } = useUser()
   const queryClient = useQueryClient()
+  const hasProfile = Boolean(useMyProfile().data?.profile)
+
+  // Once a day, also when the app stays open overnight. Only the day is saved, for the founder dashboard,
+  // and not before the first profile step, where people confirm that they are 18 and agree.
+  useEffect(() => {
+    if (!hasProfile) return
+    let marked = ''
+    const mark = () => {
+      const today = todayInIndia()
+      if (document.visibilityState !== 'visible' || marked === today) return
+      marked = today
+      markActive().catch((error: unknown) => {
+        marked = ''
+        console.error('Could not count this visit', error)
+      })
+    }
+    mark()
+    document.addEventListener('visibilitychange', mark)
+    return () => document.removeEventListener('visibilitychange', mark)
+  }, [userId, hasProfile])
 
   useEffect(() => {
     const closeNews = openChannel('user', userId, (channel) =>

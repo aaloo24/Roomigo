@@ -101,12 +101,12 @@ Supabase's advisor warns about these functions as it does for `discover`. That i
 | `private.is_open(match)` | Whether a match can still be opened: not ended, no block, nobody paused. Every match and chat function and the rules on `matches` and `messages` use it. |
 | `reports` | Reason, words, and a copy of what the reporter could see, with the last 50 messages. Stays when an account is deleted, for up to a year. |
 | `suspensions` | Paused accounts. Only a person who reads reports can add or lift one. |
-| `private.admins` | Who may read reports, at `/reports` in the app |
+| `private.admins` | Who may read reports, at `/reports` in the app, and open the founder dashboard |
 | `verifications` | The confirmed college or work address. Others see only the kind and the domain. |
 | `delete_account()` | Deletes the caller's account, everything that hangs on it and their waitlist entry |
 | `private.clean_up()` | Runs every night at 3:00 in India through `pg_cron` |
 
-To let someone read reports, run this in the SQL editor:
+To let someone read reports and open the founder dashboard, run this in the SQL editor:
 
 ```sql
 insert into private.admins (user_id) select id from auth.users where email = 'name@example.com';
@@ -119,3 +119,19 @@ A blocked person whose app is already listening can still see whether the other 
 ## Sample people
 
 `supabase/demo/add.sql` adds made-up people (`profiles.is_demo`), and `remove.sql` takes them out. Only accounts in `private.testers` ever see them. They have no password or real address, so nobody can sign in as them. `keys.sql` makes some of them send every tester a key, so that a key back is a match. They answer messages through `sample_reply()`, which works only for sample people.
+
+## Founder dashboard
+
+| Part | What it does |
+| --- | --- |
+| `private.activity` | One row for each person and day they opened the app, by the clock in India. No time and no page. Removed after 180 days. |
+| `mark_active()` | Adds today for the caller |
+| `private.alert_rules` | For each alert: the lowest rate that is fine, and the smallest group it is judged on |
+| `private.members` | Everyone who has signed in at least once, plus sample people |
+| `private.group_counts(days, samples)` | Counts for everyone, students, professionals and each city |
+| `founder_stats(days, samples)` | Everything on the dashboard in one answer. Refuses everyone who is not in `private.admins`. |
+| `set_alert_rule(metric, lowest, few)` | Changes one alert. Admins only. |
+
+What each number means is in [ANALYTICS.md](ANALYTICS.md). Measured on a local copy with 10,000 made-up members, 160,000 swipes and 80,000 messages: 0.8 seconds for 30 days and 1.5 for 90.
+
+Supabase's advisor warns that signed-in people can call these functions with their owner's rights. That is intended: `mark_active` touches only the caller, and the other two check for an admin first.

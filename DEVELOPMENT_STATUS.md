@@ -48,7 +48,7 @@ Left for later on purpose: an email about unread messages (needs an email servic
 
 Known limit: a paused person can delete their account and sign up again.
 
-## Step 6: ready for real users (ready for testing)
+## Step 6: ready for real users (done)
 
 - The waitlist refuses more than 30 new emails an hour from one network and 1,000 in all.
 - Terms of use, and members are asked to agree again when the terms or the privacy page change.
@@ -59,10 +59,19 @@ Known limit: a paused person can delete their account and sign up again.
 - The deck is almost three times faster with 10,000 members, measured on a local copy.
 - An automatic accessibility check of 14 screens at two sizes, with its few findings fixed.
 
+## Stage 1.5: analytics (ready for testing)
+
+- A founder dashboard at `/admin/analytics`, open only to accounts in `private.admins`: users, profiles, swipes, matches, messages, who comes back, and how far new people get. By period, and for students, professionals and each city.
+- Alerts when too few people finish their profile, match or chat. The limits and the smallest group can be changed on the page.
+- PostHog, Google Analytics and Microsoft Clarity, each switched on by its ID. Nothing is loaded before someone says yes, and they can change their mind in Settings or on the privacy page.
+- The database remembers on which days someone opened the app, for 180 days.
+
+Not done on purpose: alerts by email (needs the email service), and feature flags. Flags in PostHog would be missing for everyone who says no to analytics, so they should live in our own database, together with the first feature that needs one.
+
 ## Before the public launch
 
 Everything left is in [docs/LAUNCH.md](docs/LAUNCH.md). Most of it needs an account, a decision or a person, not code. Not done by code yet: an email about unread messages, which needs the email service first.
 
 ## Next
 
-Stage 1 is complete when step 6 has been tested. Stage 1.5 (analytics) and Stage 2 (rooms) start only when the owner asks.
+Stage 1.5 is complete when it has been tested. Stage 2 (rooms) starts only when the owner asks, after looking at how people use Stage 1.

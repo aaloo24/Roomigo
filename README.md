@@ -30,6 +30,10 @@ The last two need [Docker](https://www.docker.com/products/docker-desktop/). Run
 
 GitHub runs everything except `test:e2e` on every pull request.
 
+## Measure it
+
+The founder dashboard is at `/admin/analytics`. What is measured, what is never measured and how to set up the tools is in [docs/ANALYTICS.md](docs/ANALYTICS.md).
+
 ## Put it online
 
 Follow [docs/LAUNCH.md](docs/LAUNCH.md). It has the steps for Vercel and the list to go through before inviting people.

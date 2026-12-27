@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { track } from '../../analytics/analytics'
 import { MATCHES_KEY, usePolling } from '../matches/queries'
 import type { Match } from '../matches/api'
 import { askSampleToReply, loadEarlier, loadThread, readChat, sendMessage, type Thread } from './api'
@@ -55,8 +56,13 @@ const SAMPLE_REPLY_AFTER = 3000
 export const sender =
   (queryClient: QueryClient) =>
   async ({ id, matchId, body }: Pending) => {
+    // Nothing on screen yet means this one starts the conversation.
+    const isFirst = queryClient.getQueryData<Thread>(threadKey(matchId))?.messages.length === 0
     await sendMessage(matchId, id, body)
     const match = queryClient.getQueryData<Match[]>(MATCHES_KEY)?.find((one) => one.match_id === matchId)
+    const about = { sample: !!match?.is_demo }
+    if (isFirst) track('conversation_started', about)
+    track('message_sent', about)
     if (match?.is_demo) {
       setTimeout(
         () => askSampleToReply(matchId).catch((error: unknown) => console.error('No sample reply', error)),

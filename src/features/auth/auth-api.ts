@@ -1,5 +1,14 @@
 import { getSupabase } from '../../lib/supabase'
 
+const GOOGLE_STARTED = 'google-started'
+
+/** Whether this visit is the way back from Google. Answers once. */
+export function isBackFromGoogle() {
+  const isBack = sessionStorage.getItem(GOOGLE_STARTED) !== null
+  sessionStorage.removeItem(GOOGLE_STARTED)
+  return isBack
+}
+
 const returnTo = () => `${window.location.origin}/signin`
 
 export async function sendCode(email: string) {
@@ -15,6 +24,7 @@ export async function checkCode(email: string, token: string) {
 }
 
 export async function goToGoogle() {
+  sessionStorage.setItem(GOOGLE_STARTED, '1')
   const supabase = await getSupabase()
   const { error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
