@@ -68,6 +68,9 @@ No tool gets names, emails, gender, photos, answers or messages. `src/analytics/
 | `room_opened`, `room_posted` | A room page opened, or a new listing went live | `kind` |
 | `room_saved`, `room_unsaved` | The saved rooms changed | |
 | `room_request_sent` | Someone asked about a room | `kind` |
+| `rooms_map_opened` | The rooms were shown on the map | |
+| `place_chosen` | Someone chose the place that distances start from. Never which one | `kind` |
+| `quiz_started`, `quiz_completed` | The roommate quiz. Never the answers | |
 | `room_request_answered` | The owner said yes or no | `accepted` |
 
 `sample` is true for the made-up people that only testers see. Filter them out in PostHog with `sample` is not `true`.

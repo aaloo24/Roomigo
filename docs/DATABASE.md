@@ -56,7 +56,7 @@ Someone else's current photo can be opened only by people who may meet them (`pr
 
 The `private` schema can't be reached through the API.
 
-The score is lifestyle 35, budget 25, location 20, food 15, study or work 5. The weights are a starting judgement, not research.
+The score is lifestyle 21, cleanliness 7, daily rhythm 7, budget 25, location 20, food 15, study or work 5. Cleanliness and rhythm were inside lifestyle (35) before and weigh the same as then. When both people have taken the roommate quiz, `quiz_share` is how much of the lifestyle part comes from it. The weights are a starting judgement, not research.
 
 - Lifestyle: average of sleep, cleanliness, guests, smoking and drinking. Same answer 1, neighbouring 0.5, opposite 0.
 - Budget: the shared part of both ranges divided by the narrower one.
@@ -131,9 +131,22 @@ A blocked person whose app is already listening can still see whether the other 
 
 The limits (3 rooms, 6 photos, 20 requests a day, 45 days until a listing hides) are in `private.scoring`.
 
+## Map and quiz
+
+| What | For |
+| --- | --- |
+| `places` | Metro stations, colleges and offices with their position. Any member can read them. |
+| `localities.lat`, `lng` | The middle of each area |
+| `room_listings.lat`, `lng` | The owner's optional pin, rounded to a grid of about 300 metres before it is saved. The exact spot is never stored. |
+| `preferences.place_id` | Where someone goes most days. Only they can read it. Distances are measured from there, or else from their areas. |
+| `quiz_answers` | The nine answers of the roommate quiz. Others see them through `discover()` and the like, and only if they took the quiz too. |
+| `private.km()`, `private.pets_fit()` | Distance in a straight line, and whether two people's wishes about pets go together |
+
+Positions come from [OpenStreetMap](https://www.openstreetmap.org/copyright) (© OpenStreetMap contributors, Open Database License), and a few were placed by hand. To add a place, insert it in a new migration. The map itself is drawn by MapLibre with free tiles from [OpenFreeMap](https://openfreemap.org), which needs no account or key. Its address is in the Content-Security-Policy in `vercel.json`.
+
 ## Sample people
 
-`supabase/demo/add.sql` adds made-up people (`profiles.is_demo`), and `remove.sql` takes them out. Only accounts in `private.testers` ever see them. They have no password or real address, so nobody can sign in as them. `keys.sql` makes some of them send every tester a key, so that a key back is a match. `rooms.sql` gives some of them rooms, and two of them ask about any room a tester posts. They answer messages through `sample_reply()`, which works only for sample people.
+`supabase/demo/add.sql` adds made-up people (`profiles.is_demo`), and `remove.sql` takes them out. Only accounts in `private.testers` ever see them. They have no password or real address, so nobody can sign in as them. `keys.sql` makes some of them send every tester a key, so that a key back is a match. `rooms.sql` gives some of them rooms, and two of them ask about any room a tester posts. `map-and-quiz.sql` adds their quiz answers and room pins. They answer messages through `sample_reply()`, which works only for sample people.
 
 ## Founder dashboard
 

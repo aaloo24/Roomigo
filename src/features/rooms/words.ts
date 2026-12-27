@@ -1,6 +1,8 @@
 import { showDate, todayInIndia } from '../../lib/dates'
 import type { Area } from '../profile/api'
 import type { Mine } from '../discover/explain'
+import { showKm } from '../map/geo'
+import type { Place } from '../map/places'
 import type { Room } from './api'
 import { roomTypes } from './options'
 
@@ -22,6 +24,13 @@ export const when = (room: Room) => {
 export function sharing({ kind, room_type, occupancy }: Room) {
   if (kind === 'have') return `${roomTypes[room_type as keyof typeof roomTypes]}, ${occupancy} people in the flat`
   return kind === 'together' ? `A flat for ${occupancy}` : undefined
+}
+
+/** How far it is from the person's own place, or from the areas they chose if they haven't set one. */
+export function distanceLine({ distance }: Pick<Room, 'distance'>, place?: Place) {
+  if (distance === null) return undefined
+  if (place) return `${showKm(distance)} from ${place.name}`
+  return distance < 1 ? undefined : `${showKm(distance)} from the areas you chose`
 }
 
 export const isNear = (room: Room, mine: Mine, areas: Area[]) => {

@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import type { Mine } from '../discover/explain'
 import type { Area } from '../profile/api'
 import type { Room } from './api'
-import { compareWithSearch } from './words'
+import { compareWithSearch, distanceLine } from './words'
 
 const areas = [
   { id: 1, zone: 'South', name: 'Saket' },
@@ -23,6 +23,14 @@ test('a room is compared with the area and budget someone chose', () => {
     talk: ['₹1,500 over your budget'],
   })
   expect(compareWithSearch(room({ area_ids: [3] }), mine('need'), areas).talk).toEqual(['Not in the areas you chose'])
+})
+
+test('how far a room is', () => {
+  const place = { id: 1, kind: 'college', name: 'Amity', lat: 28.5, lng: 77.3 } as const
+  expect(distanceLine({ distance: 4.2 }, place)).toBe('About 4 km from Amity')
+  expect(distanceLine({ distance: 0.3 }, place)).toBe('Less than 1 km from Amity')
+  expect(distanceLine({ distance: 4.2 })).toBe('About 4 km from the areas you chose')
+  expect(distanceLine({ distance: 0 })).toBeUndefined()
 })
 
 test('someone looking for a room is compared with the rent the owner asks for', () => {

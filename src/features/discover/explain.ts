@@ -1,5 +1,6 @@
 import { site } from '../../config/site'
 import type { Area, MyProfile } from '../profile/api'
+import { compareAnswers, type Answers } from '../quiz/questions'
 import type { Details } from './api'
 
 export type Mine = {
@@ -30,16 +31,19 @@ const opposite: Record<'sleep' | 'cleanliness' | 'guests' | 'smoking' | 'drinkin
 }
 
 /** Plain sentences behind the score. They only use the numbers the database sent and answers both people gave. */
-export function explain(person: Details, mine: Mine, areas: Area[]) {
+export function explain(person: Details, mine: Mine, areas: Area[], myQuiz?: Answers | null) {
   const good: string[] = []
   const talk: string[] = []
   const { preferences, lifestyle } = mine
+  const quiz = myQuiz && person.quiz ? compareAnswers(myQuiz, person.quiz) : undefined
 
   if (person.lifestyle_score >= 80) good.push('Similar habits at home')
   for (const [name, [low, high, text]] of Object.entries(opposite) as [
     keyof typeof opposite,
     [string, string, string],
   ][]) {
+    // The quiz asks for the hours, which says more than "early" or "late".
+    if (name === 'sleep' && quiz) continue
     const answers = [person[name], lifestyle[name]]
     if (answers.includes(low) && answers.includes(high)) talk.push(text)
   }
@@ -64,5 +68,5 @@ export function explain(person: Details, mine: Mine, areas: Area[]) {
   if (person.occupation === mine.occupation) {
     good.push(person.occupation === 'student' ? 'Both students' : 'Both working')
   }
-  return { good, talk }
+  return { good: [...good, ...(quiz?.good ?? [])], talk: [...talk, ...(quiz?.talk ?? [])] }
 }

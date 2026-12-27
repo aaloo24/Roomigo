@@ -17,7 +17,7 @@ export function SavedRooms() {
   const { rooms, hidden } = saved.data
   return (
     <WithMe>
-      {({ areas }) => (
+      {({ areas, place }) => (
         <div className="flex min-h-dvh flex-col bg-[linear-gradient(140deg,#fff9f8,#fff3ee_45%,#fee6d9)]">
           <AppHeader />
           <main className="mx-auto flex w-full max-w-[1120px] flex-1 flex-col px-4 pb-28 sm:px-5 md:pb-12">
@@ -28,7 +28,7 @@ export function SavedRooms() {
             {rooms.length ? (
               <>
                 <p className="text-soft mt-1 mb-6">Only you can see this list.</p>
-                <RoomGrid rooms={rooms} areas={areas} onMessage={setMessage} />
+                <RoomGrid rooms={rooms} areas={areas} place={place} onMessage={setMessage} />
               </>
             ) : (
               <Empty

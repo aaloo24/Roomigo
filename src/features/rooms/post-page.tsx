@@ -16,6 +16,8 @@ import { addYears, todayInIndia } from '../../lib/dates'
 import { newId } from '../../lib/id'
 import { useUser } from '../auth/session'
 import type { Mine } from '../discover/explain'
+import type { Spot } from '../map/geo'
+import { PinField } from '../map/pin-field'
 import type { Area } from '../profile/api'
 import { AreaPicker, WithAreas } from '../profile/area-picker'
 import { openTo } from '../profile/options'
@@ -118,6 +120,10 @@ function PostForm({ room, mine, areas }: { room?: Room; mine: Mine; areas: Area[
   const [id] = useState(() => room?.id ?? newId())
   const [photos, setPhotos] = useState(room?.photos ?? [])
   const [isUploading, setIsUploading] = useState(false)
+  // A pin belongs to the area it was put in. Choosing another area leaves it behind.
+  const [pinned, setPinned] = useState<{ area: string; spot: Spot } | null>(() =>
+    room?.lat && room.lng ? { area: `${room.area_ids[0]}`, spot: { lat: room.lat, lng: room.lng } } : null,
+  )
   const [start] = useState(() => startValues(room, mine))
   const {
     register,
@@ -126,7 +132,9 @@ function PostForm({ room, mine, areas }: { room?: Room; mine: Mine; areas: Area[
     setError,
     formState: { errors, isSubmitting },
   } = useForm<Input, unknown, RoomValues>({ resolver: zodResolver(roomSchema(room?.move_in)), defaultValues: start })
-  const [kind, chosen = []] = useWatch({ control, name: ['kind', 'areas'] })
+  const [kind, chosen = [], areaId] = useWatch({ control, name: ['kind', 'areas', 'area'] })
+  const area = areas.find((one) => `${one.id}` === areaId)
+  const pin = kind === 'have' && pinned && pinned.area === areaId ? pinned.spot : null
   const text = words[kind]
   const counts = kind === 'together' ? [2, 3, 4, 5, 6] : [2, 3, 4, 5, 6, 7, 8, 9, 10]
 
@@ -139,9 +147,13 @@ function PostForm({ room, mine, areas }: { room?: Room; mine: Mine; areas: Area[
   const submit = handleSubmit(async (values) => {
     const kept = values.kind === 'have' ? photos : []
     try {
-      const answer = await postRoom(id, values, kept)
+      const answer = await postRoom(id, values, kept, pin)
       if (answer === 'full') {
         setError('root', { message: `You can have up to ${MAX_ROOMS} at a time. Delete one first.` })
+        return
+      }
+      if (answer === 'far') {
+        setError('root', { message: 'The pin is too far from the area you chose. Move it or remove it.' })
         return
       }
     } catch (error) {
@@ -195,6 +207,13 @@ function PostForm({ room, mine, areas }: { room?: Room; mine: Mine; areas: Area[
         legend={text.where}
         error={(errors.area ?? errors.areas)?.message}
       />
+      {kind === 'have' && (
+        <PinField
+          area={area}
+          pin={pin}
+          onChange={(spot) => setPinned(spot && areaId ? { area: areaId, spot } : null)}
+        />
+      )}
       <TextField
         {...register('rent')}
         label={text.rent}

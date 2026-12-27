@@ -1,4 +1,5 @@
 import type { SectionId } from '../features/profile/options'
+import type { PlaceKind } from '../features/map/places'
 import type { Kind } from '../features/rooms/options'
 
 /**
@@ -49,6 +50,11 @@ export type Events = {
   room_unsaved: undefined
   room_request_sent: { kind: Kind; sample: boolean }
   room_request_answered: { accepted: boolean }
+  rooms_map_opened: undefined
+  place_chosen: { kind: PlaceKind }
+  // Compatibility
+  quiz_started: undefined
+  quiz_completed: undefined
 }
 
 export type EventName = keyof Events

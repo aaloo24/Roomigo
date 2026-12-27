@@ -257,6 +257,8 @@ export type Database = {
         Row: {
           city: string
           id: number
+          lat: number
+          lng: number
           name: string
           zone: string
         }
@@ -264,12 +266,16 @@ export type Database = {
         Insert: {
           city: string
           id?: never
+          lat: number
+          lng: number
           name: string
           zone: string
         }
         Update: {
           city?: string
           id?: never
+          lat?: number
+          lng?: number
           name?: string
           zone?: string
         }
@@ -358,6 +364,34 @@ export type Database = {
           },
         ]
       }
+      places: {
+        Row: {
+          city: string
+          id: number
+          kind: string
+          lat: number
+          lng: number
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          city: string
+          id?: never
+          kind: string
+          lat: number
+          lng: number
+          name: string
+        }
+        Update: {
+          city?: string
+          id?: never
+          kind?: string
+          lat?: number
+          lng?: number
+          name?: string
+        }
+        Relationships: []
+      }
       preferences: {
         Row: {
           area_ids: number[]
@@ -368,6 +402,7 @@ export type Database = {
           id: string
           move_in: string
           open_to: string[]
+          place_id: number | null
           updated_at: string
         }
         ComputedFields: never
@@ -380,6 +415,7 @@ export type Database = {
           id: string
           move_in: string
           open_to: string[]
+          place_id?: number | null
           updated_at?: string
         }
         Update: {
@@ -391,6 +427,7 @@ export type Database = {
           id?: string
           move_in?: string
           open_to?: string[]
+          place_id?: number | null
           updated_at?: string
         }
         Relationships: [
@@ -399,6 +436,13 @@ export type Database = {
             columns: ['id']
             isOneToOne: true
             referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'preferences_place_id_fkey'
+            columns: ['place_id']
+            isOneToOne: false
+            referencedRelation: 'places'
             referencedColumns: ['id']
           },
         ]
@@ -473,6 +517,57 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      quiz_answers: {
+        Row: {
+          bed: string
+          bills: string
+          cooking: string
+          home_days: string
+          id: string
+          music: string
+          noise: string
+          pets: string
+          updated_at: string
+          wake: string
+          weekends: string
+        }
+        ComputedFields: never
+        Insert: {
+          bed: string
+          bills: string
+          cooking: string
+          home_days: string
+          id: string
+          music: string
+          noise: string
+          pets: string
+          updated_at?: string
+          wake: string
+          weekends: string
+        }
+        Update: {
+          bed?: string
+          bills?: string
+          cooking?: string
+          home_days?: string
+          id?: string
+          music?: string
+          noise?: string
+          pets?: string
+          updated_at?: string
+          wake?: string
+          weekends?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'quiz_answers_id_fkey'
+            columns: ['id']
+            isOneToOne: true
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
       }
       reports: {
         Row: {
@@ -591,6 +686,8 @@ export type Database = {
           id: string
           is_open: boolean
           kind: string
+          lat: number | null
+          lng: number | null
           move_in: string
           occupancy: number | null
           open_to: string[]
@@ -611,6 +708,8 @@ export type Database = {
           id: string
           is_open?: boolean
           kind: string
+          lat?: number | null
+          lng?: number | null
           move_in: string
           occupancy?: number | null
           open_to: string[]
@@ -630,6 +729,8 @@ export type Database = {
           id?: string
           is_open?: boolean
           kind?: string
+          lat?: number | null
+          lng?: number | null
           move_in?: string
           occupancy?: number | null
           open_to?: string[]
@@ -868,6 +969,7 @@ export type Database = {
           budget_min: number
           budget_score: number
           cleanliness: string
+          cleanliness_score: number
           college: string
           company: string
           drinking: string
@@ -877,6 +979,7 @@ export type Database = {
           food_score: number
           gender: string
           guests: string
+          has_quiz: boolean
           id: string
           is_demo: boolean
           job_title: string
@@ -887,6 +990,8 @@ export type Database = {
           occupation: string
           occupation_score: number
           photo_path: string
+          quiz: Json
+          schedule_score: number
           score: number
           sent_super: boolean
           sleep: string
@@ -950,6 +1055,7 @@ export type Database = {
           budget_min: number
           budget_score: number
           cleanliness: string
+          cleanliness_score: number
           college: string
           company: string
           drinking: string
@@ -959,6 +1065,7 @@ export type Database = {
           food_score: number
           gender: string
           guests: string
+          has_quiz: boolean
           id: string
           is_demo: boolean
           job_title: string
@@ -969,6 +1076,8 @@ export type Database = {
           occupation: string
           occupation_score: number
           photo_path: string
+          quiz: Json
+          schedule_score: number
           score: number
           sleep: string
           smoking: string
@@ -1049,6 +1158,7 @@ export type Database = {
           budget_min: number
           budget_score: number
           cleanliness: string
+          cleanliness_score: number
           college: string
           company: string
           drinking: string
@@ -1058,6 +1168,7 @@ export type Database = {
           food_score: number
           gender: string
           guests: string
+          has_quiz: boolean
           id: string
           is_demo: boolean
           is_match: boolean
@@ -1070,6 +1181,8 @@ export type Database = {
           occupation: string
           occupation_score: number
           photo_path: string
+          quiz: Json
+          schedule_score: number
           score: number
           sleep: string
           smoking: string
@@ -1094,6 +1207,8 @@ export type Database = {
           p_deposit: number
           p_description: string
           p_kind: string
+          p_lat?: number
+          p_lng?: number
           p_move_in: string
           p_occupancy: number
           p_open_to: string[]
@@ -1131,6 +1246,7 @@ export type Database = {
           budget_min: number
           budget_score: number
           cleanliness: string
+          cleanliness_score: number
           college: string
           company: string
           drinking: string
@@ -1140,6 +1256,7 @@ export type Database = {
           food_score: number
           gender: string
           guests: string
+          has_quiz: boolean
           id: string
           is_demo: boolean
           job_title: string
@@ -1150,6 +1267,8 @@ export type Database = {
           occupation: string
           occupation_score: number
           photo_path: string
+          quiz: Json
+          schedule_score: number
           score: number
           sleep: string
           smoking: string
@@ -1221,6 +1340,9 @@ export type Database = {
         is_open: boolean | null
         is_stale: boolean | null
         waiting: number | null
+        lat: number | null
+        lng: number | null
+        distance: number | null
       }
     }
   }
